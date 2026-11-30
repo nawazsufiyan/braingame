@@ -1,0 +1,15 @@
+{
+  "name": "Virtual Gym",
+  "short_name": "Virtual Gym",
+  "description": "A membership gym for your mind: six brain zones, twelve stations, a weekly split.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090A",
+  "theme_color": "#09090A",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
