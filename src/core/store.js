@@ -17,6 +17,7 @@ try {
 export function blank(profile) {
   return {
     version: VERSION,
+    owner: null,                               // Supabase user id, or null for a guest on this device
     profile,                                   // { name, baseLoad, intensity, plan, memberId, createdAt }
     settings: { sound: true, haptics: true },
     exercises: {},                             // id -> { load, rating, bestLoad, bestPoints, bestMs, sets, last }
@@ -25,14 +26,20 @@ export function blank(profile) {
   };
 }
 
-function notify() {
+function notify(info = {}) {
   version++;
-  listeners.forEach((fn) => fn());
+  listeners.forEach((fn) => fn(info));
 }
 
-function save() {
+function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore quota / private mode */ }
-  notify();
+}
+
+/** A user change: persist, mark as not yet synced, notify (the cloud sync listens). */
+function save() {
+  if (state) state.dirty = true;
+  persist();
+  notify({ local: true });
 }
 
 export const store = {
@@ -42,6 +49,10 @@ export const store = {
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   create(profile) { state = blank(profile); save(); },
   save,
+  /** Swap in a whole document (from the cloud). Does not count as a local change. */
+  replace(next) { state = next; persist(); notify({ remote: true }); },
+  /** Persist bookkeeping fields (owner, dirty) without triggering a sync. */
+  mark(fields) { if (!state) return; Object.assign(state, fields); persist(); notify({ remote: true }); },
   reset() {
     state = null;
     try { localStorage.removeItem(KEY); } catch { /* ignore */ }

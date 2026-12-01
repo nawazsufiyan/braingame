@@ -33,11 +33,11 @@ const screen = {
 };
 const item = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } };
 
-export default function Onboarding({ onDone }) {
+export default function Onboarding({ onDone, signedIn = false, defaultName = '' }) {
   const reduce = useReducedMotion();
-  const [phase, setPhase] = useState('welcome');
+  const [phase, setPhase] = useState(signedIn ? 'setup' : 'welcome');
   const [word, setWord] = useState(0);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(defaultName);
   const [level, setLevel] = useState(1);
   const [intensity, setIntensity] = useState(1);
 
@@ -99,7 +99,7 @@ export default function Onboarding({ onDone }) {
 
         {phase === 'setup' && (
           <motion.main key="setup" className="onb__card" variants={screen} initial="initial" animate="animate" exit="exit">
-            <motion.div variants={item}><Eyebrow>Front desk · Set up your card</Eyebrow></motion.div>
+            <motion.div variants={item}><Eyebrow>{signedIn ? 'Account created · Set up your card' : 'Front desk · Set up your card'}</Eyebrow></motion.div>
             <motion.div variants={item}>
               <Stepper
                 initialStep={1}

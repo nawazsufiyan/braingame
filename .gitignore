@@ -3,5 +3,7 @@ dist
 __pycache__/
 *.pyc
 .env
-.env.*
+.env*
+!.env.example
+.vercel
 .claude/settings.local.json

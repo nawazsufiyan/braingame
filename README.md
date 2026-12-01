@@ -22,6 +22,27 @@ Then open http://localhost:5173. On Windows you can also double-click `start.bat
 
 **Production build:** `npm run build`, then `npm run preview`.
 
+## Accounts and cloud sync (Supabase)
+
+Members sign in with email and password (or Google, once it is enabled in Supabase) and their progress syncs across devices. Without Supabase settings the app still runs, local-only.
+
+1. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable key). `.env.local` is gitignored.
+2. Apply `supabase/migrations/*.sql` (SQL editor, or `supabase db push`). It creates four tables with row level security so each member can only read and write their own rows:
+
+| Table | Holds |
+| --- | --- |
+| `profiles` | Card details, preferences, XP, rank, Brain Strength Index, streak, best streak, zone strengths |
+| `station_progress` | Working load, rating and records per station |
+| `sessions` | Every session with its set-by-set log |
+| `weekly_splits` | One row per week: split days trained, sessions, reps, XP |
+
+3. In Supabase → Authentication → URL configuration, set the site URL to your deployed URL and add it (plus `http://localhost:5173/**`) to the redirect allow list.
+4. For Google: enable the Google provider in Supabase with your Google OAuth client. The button works as soon as it is on.
+
+Sync is local-first: every change is saved on the device immediately, then uploaded a moment later (and when the tab is hidden or the connection returns). "Train without an account" keeps everything on the device; creating an account later uploads that progress.
+
+**Deploying:** the app is a static Vite build. On Vercel, add the two `VITE_SUPABASE_*` variables to the project and deploy.
+
 ## What is in the gym
 
 | Zone | Trains | Stations |
@@ -62,22 +83,23 @@ vite.config.js        build and dev server config
 public/               manifest, service worker, icons
 src/
   main.jsx, App.jsx   entry, routing and shell
-  core/               storage, catalog, weekly program, progression, audio, sample data
+  core/               storage, cloud sync, Supabase client, catalog, weekly program, progression, audio, sample data
   exercises/          one file per station (+ breathe.js, kit.js)
-  screens/            Today, Program, Gym, Progress, Member, Onboarding
+  screens/            Auth, Today, Program, Gym, Progress, Member, Onboarding
   arena/              the workout runner
   components/         shared UI, charts, signature pieces
   components/reactbits/  components from reactbits.dev
-  lib/                hooks and icons
+  lib/                auth state, hooks and icons
+supabase/migrations/  database schema and row level security
   styles/             design tokens and stylesheets
 ```
 
 **Adding a station:** create a file in `src/exercises/` that exports `{ id, name, zone, skill, tagline, how, controls, sec, reps(load), describe(load), run(ctx) }`, where `run` resolves to `{ reps, correct, quality }`, then register it in `src/core/catalog.js`.
 
-**Moving to accounts and sync:** all state flows through `src/core/store.js`, so a backend only needs to replace that file's load and save.
+**Sync internals:** all state flows through `src/core/store.js`; `src/core/cloud.js` maps that document to the four tables and back.
 
 ## Prototype notes
 
-- Data is stored on the device only. Member → Prototype tools can load three weeks of sample history or reset everything.
+- Member → Prototype tools can load three weeks of sample history or reset everything (when signed in, reset also deletes the account's rows).
 - Membership plans and prices are placeholders; every feature is unlocked on every plan.
 - Fonts (Satoshi from Fontshare, Geist Mono from Google Fonts) fall back to system fonts offline.

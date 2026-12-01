@@ -1,7 +1,7 @@
 // Service worker: network-first with an offline fallback cache.
 // Online, you always get the latest files; offline, the last copy that loaded keeps working.
 
-const CACHE = 'virtualgym-v1';
+const CACHE = 'virtualgym-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -16,6 +16,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  // Only the app's own files. API calls (Supabase auth and data) always go straight to the network.
+  if (new URL(request.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     try {
       const fresh = await fetch(request);

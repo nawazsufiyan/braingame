@@ -16,12 +16,34 @@ import Gym from './screens/Gym.jsx';
 import Progress from './screens/Progress.jsx';
 import Member from './screens/Member.jsx';
 import Onboarding from './screens/Onboarding.jsx';
+import Auth from './screens/Auth.jsx';
+import { useAuth } from './lib/auth.js';
+import { Logo } from './lib/icons.jsx';
 import Arena from './arena/Arena.jsx';
 
 const SCREENS = { today: Today, program: Program, gym: Gym, progress: Progress, member: Member };
 const REST_AURORA = ['#2B3A67', '#6FC3FF', '#1B1F3B'];
 
+const SPARK = { sparkColor: ['#B7A6FF', '#6FC3FF', '#F4F3F8'], sparkCount: 9, sparkRadius: 26, sparkSize: 11, duration: 520, className: 'spark-root' };
+
+function Splash({ label }) {
+  return (
+    <motion.div className="splash" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15, duration: 0.5 }}>
+      <div className="splash__ring"><Logo size={40} /></div>
+      <p className="eyebrow">{label}</p>
+    </motion.div>
+  );
+}
+
 export default function App() {
+  const { phase, user } = useAuth();
+  if (phase === 'loading') return <Splash label="Checking your membership" />;
+  if (phase === 'opening') return <Splash label="Opening your locker" />;
+  if (phase === 'signedOut') return <ClickSpark {...SPARK}><Auth /><Toasts /></ClickSpark>;
+  return <Club user={user} />;
+}
+
+function Club({ user }) {
   const state = useGym();
   const route = useRoute();
   const [session, setSession] = useState(null);
@@ -34,8 +56,9 @@ export default function App() {
 
   if (needsProfile || onboarding) {
     return (
-      <ClickSpark sparkColor={['#B7A6FF', '#6FC3FF', '#F4F3F8']} sparkCount={9} sparkRadius={26} sparkSize={11} duration={520} className="spark-root">
-        <Onboarding onDone={() => { history.replaceState(null, '', '#/today'); setOnboarding(false); }} />
+      <ClickSpark {...SPARK}>
+        <Onboarding signedIn={!!user} defaultName={user?.user_metadata?.name || user?.user_metadata?.full_name?.split(' ')[0] || ''}
+          onDone={() => { history.replaceState(null, '', '#/today'); setOnboarding(false); }} />
         <Toasts />
       </ClickSpark>
     );
@@ -47,7 +70,7 @@ export default function App() {
   const Screen = SCREENS[route];
 
   return (
-    <ClickSpark sparkColor={['#B7A6FF', '#6FC3FF', '#F4F3F8']} sparkCount={9} sparkRadius={26} sparkSize={11} duration={520} disabled={!!session} className="spark-root">
+    <ClickSpark {...SPARK} disabled={!!session}>
       {!session && <Backdrop colors={aurora} />}
       <div className="app" aria-hidden={session ? true : undefined}>
         <Header state={state} streak={streak(state)} />
