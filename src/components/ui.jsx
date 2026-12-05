@@ -8,12 +8,24 @@ import ShinyText from './reactbits/ShinyText/ShinyText.jsx';
 import CountUp from './reactbits/CountUp/CountUp.jsx';
 import { Icon, Glyph } from '../lib/icons.jsx';
 import { ZONES, EXERCISES } from '../core/catalog.js';
+import { blurFx, useLite } from '../core/perf.js';
+import BlurText from './reactbits/BlurText/BlurText.jsx';
 
 export const EASE = [0.22, 1, 0.36, 1];
 export const pad2 = (n) => String(n).padStart(2, '0');
 
 /** Primary call to action: a pearl pill with a comet of light running its border, pulled toward the cursor. */
-export function PrimaryButton({ children, onClick, size = 'lg', block = false, kbd, disabled, magnetic = true, type = 'button' }) {
+export function PrimaryButton({ children, onClick, size = 'lg', block = false, kbd, disabled, magnetic = true, type = 'button', plain = false }) {
+  const lite = useLite();
+  if (lite || plain) {
+    // Same pearl pill, drawn with CSS only: no per-frame canvas trail, no magnetic pointer tracking.
+    return (
+      <motion.button type={type} className={`cta cta--static cta--${size}${block ? ' cta--block' : ''}`} onClick={onClick} disabled={disabled} whileTap={{ scale: 0.97 }}>
+        {children}
+        {kbd && <kbd>{kbd}</kbd>}
+      </motion.button>
+    );
+  }
   const button = (
     <StarBorder
       as="button"
@@ -61,7 +73,8 @@ export function IconButton({ icon, label, onClick, className = '' }) {
 
 /** Small mono label with a slow light sweep. */
 export function Eyebrow({ children, shine = true, className = '' }) {
-  if (!shine) return <p className={`eyebrow ${className}`}>{children}</p>;
+  const lite = useLite();
+  if (!shine || lite) return <p className={`eyebrow ${className}`}>{children}</p>;
   return (
     <p className={`eyebrow ${className}`}>
       <ShinyText color="#7D7D88" shineColor="#F4F3F8" speed={3.2} delay={1.5} shineWidth={30}>{children}</ShinyText>
@@ -92,13 +105,22 @@ export const Stat = ({ value, label, sub, className = '' }) => (
 );
 
 /** Staggered entrance for a page's direct children. */
+/** Display headline that blurs in word by word; a light fade in lite mode. */
+export function FxTitle({ text, className = '', delay = 80, animateBy }) {
+  const lite = useLite();
+  if (lite) {
+    return <motion.p className={className} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>{text}</motion.p>;
+  }
+  return <BlurText text={text} className={className} delay={delay} animateBy={animateBy} direction="bottom" trigger="mount" />;
+}
+
 export const stagger = {
   hidden: {},
   show: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } },
 };
 export const rise = {
-  hidden: { opacity: 0, y: 22, filter: 'blur(8px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: EASE } },
+  get hidden() { return { opacity: 0, y: 22, ...blurFx(8) }; },
+  get show() { return { opacity: 1, y: 0, ...blurFx(0), transition: { duration: 0.7, ease: EASE } }; },
 };
 
 export function Panel({ children, className = '', as = 'section', ...rest }) {

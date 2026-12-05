@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import BlurText from '../components/reactbits/BlurText/BlurText.jsx';
 import GlareHover from '../components/reactbits/GlareHover/GlareHover.jsx';
 import { Icon } from '../lib/icons.jsx';
 import { toast } from '../lib/hooks.js';
 import { useAuth, useSync, signOut, leaveGuest, resetAll, deleteAccount, friendly } from '../lib/auth.js';
 import { PrivacySheet } from './Privacy.jsx';
+import { fx, useFxMode, useLite } from '../core/perf.js';
 import { flush, syncStatus as syncStore } from '../core/cloud.js';
 const syncStatus = () => syncStore.get();
 import { fmtNum } from '../core/util.js';
@@ -13,7 +13,7 @@ import { store } from '../core/store.js';
 import { audio } from '../core/audio.js';
 import { totals } from '../core/progression.js';
 import { seedDemo } from '../core/demo.js';
-import { Button, Eyebrow, Tag, Toggle, Segmented, Panel, PanelHead, Sheet, Num, stagger, rise } from '../components/ui.jsx';
+import { Button, Eyebrow, Tag, Toggle, Segmented, Panel, PanelHead, Sheet, Num, stagger, rise, FxTitle } from '../components/ui.jsx';
 import { MemberCard } from '../components/Signature.jsx';
 import { PLANS } from './plans.js';
 
@@ -111,6 +111,8 @@ export default function Member({ state }) {
   const p = state.profile;
   const t = totals(state);
   const [confirm, setConfirm] = useState(false);
+  const fxMode = useFxMode();
+  const lite = useLite();
   const signedIn = !!useAuth().user;
   const [name, setName] = useState(p.name);
   const renew = new Date(p.createdAt);
@@ -123,7 +125,7 @@ export default function Member({ state }) {
       <motion.header className="page-head" variants={rise}>
         <Eyebrow>Membership</Eyebrow>
         <h1 className="sr-only">The member desk</h1>
-        <div aria-hidden="true"><BlurText text="The member desk." className="display page-title" delay={80} direction="bottom" trigger="mount" /></div>
+        <div aria-hidden="true"><FxTitle text="The member desk." className="display page-title" delay={80} /></div>
       </motion.header>
 
       <div className="grid-2 member-top">
@@ -147,6 +149,9 @@ export default function Member({ state }) {
           </Setting>
           <Setting title="Sound effects" note="Feedback tones. Ear-training stations always play">
             <Toggle label="Sound effects" on={state.settings.sound} onChange={(v) => { state.settings.sound = v; save(); }} />
+          </Setting>
+          <Setting title="Visual effects" note={fxMode === 'auto' ? `Auto picked ${lite ? 'Lite' : 'Full'} for this device. Lite keeps the look but holds backgrounds still for smoother frames` : 'Lite holds animated backgrounds and glass blur still for smoother frames on budget phones'}>
+            <Segmented id="fx" options={[['auto', 'Auto'], ['full', 'Full'], ['lite', 'Lite']]} value={fxMode} onChange={(v) => fx.setMode(v)} />
           </Setting>
           <Setting title="Haptics" note="Vibration feedback on supported phones">
             <Toggle label="Haptics" on={state.settings.haptics} onChange={(v) => { state.settings.haptics = v; save(); }} />

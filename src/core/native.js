@@ -47,17 +47,28 @@ export function configureHaptics(on) { enabled = on !== false; }
 
 const vib = (pattern) => { try { navigator.vibrate?.(pattern); } catch { /* unsupported */ } };
 
+// Fast tapping can fire dozens of haptics a second; each native one is a bridge call plus a
+// vibrator request. Anything closer than 45 ms is imperceptible, so skip it.
+let lastPulse = 0;
+const due = () => {
+  const now = performance.now();
+  if (now - lastPulse < 45) return false;
+  lastPulse = now;
+  return true;
+};
+
 /** Subtle feedback: native Taptic / vibration engine on devices, navigator.vibrate on the web. */
 export const haptic = {
   /** A drill tap. */
   tap() {
-    if (!enabled) return;
+    if (!enabled || !due()) return;
     if (isNative) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
     else vib(8);
   },
   /** A rep scored right or wrong. */
   rep(ok) {
     if (!enabled) return;
+    if (!due() && ok) return;   // a miss always buzzes, even right after a tap
     if (isNative) {
       if (ok) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
       else Haptics.notification({ type: NotificationType.Warning }).catch(() => {});

@@ -12,6 +12,7 @@ import { useWidth } from '../lib/hooks.js';
 import { ZONES, ZONE_IDS } from '../core/catalog.js';
 import { zoneStrength, rankOf, totals } from '../core/progression.js';
 import { PLANS } from '../screens/plans.js';
+import { useLite } from '../core/perf.js';
 
 const OrbLayer = memo(function OrbLayer({ colors, paused }) {
   return (
@@ -23,11 +24,12 @@ const OrbLayer = memo(function OrbLayer({ colors, paused }) {
 /** "Your brain": a living orb coloured by your three strongest zones, ringed by this week's sessions. */
 export function BrainOrb({ state, week, bsiValue, size = 280 }) {
   const reduce = useReducedMotion();
+  const lite = useLite();
   const ranked = [...ZONE_IDS].sort((a, b) => zoneStrength(state, b) - zoneStrength(state, a));
   const colors = ranked.slice(0, 3).map((z) => ZONES[z].color);
   return (
     <div className="brain" style={{ width: size, height: size }}>
-      <div className="brain__orb"><OrbLayer colors={colors} paused={!!reduce} /></div>
+      <div className="brain__orb"><OrbLayer colors={colors} paused={!!reduce || lite} /></div>
       <WeekRing days={week} size={size} />
       <div className="brain__readout">
         <Counter value={bsiValue} fontSize={Math.round(size * 0.2)} fontWeight={500} textColor="#F4F3F8" minDigits={1} />

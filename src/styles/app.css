@@ -567,3 +567,36 @@
 .ico.flip svg { transform: rotate(180deg); }
 .auth__legal { text-align: center; margin-top: -8px; }
 .auth__legal .link, .colophon a { display: inline; font-size: inherit; text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 3px; color: var(--muted); }
+
+/* ==========================================================================
+   Lite visuals (html.lite, see src/core/perf.js): the same design, minus the
+   GPU-heavy parts that drop frames on entry-level Android phones.
+   ========================================================================== */
+
+/* No live background blur: each blurred panel is re-rendered every frame and on every scroll. */
+html.lite *, html.lite *::before, html.lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Slightly denser glass so panels still read as frosted without the blur. */
+html.lite .panel { background: linear-gradient(180deg, rgba(26, 26, 34, 0.78), rgba(14, 14, 20, 0.78)); }
+html.lite .streak, html.lite .me, html.lite .icon-btn, html.lite .btn--glass { background-color: rgba(22, 22, 28, 0.86); }
+html.lite .nav-dock .dock, html.lite .tabbar { background: rgba(14, 14, 18, 0.94); }
+html.lite .auth__card { background: linear-gradient(180deg, rgba(30, 30, 40, 0.9), rgba(14, 14, 20, 0.92)); }
+html.lite .sheet { background: rgba(3, 3, 5, 0.82); }
+
+/* Full-screen blend layers and looping decorative animations. */
+html.lite .backdrop__grain { display: none; }
+html.lite .hero__glow::before, html.lite .hero__glow::after,
+html.lite .auth__card-sheen, html.lite .mcard__foil, html.lite .live-dot, html.lite .week-ring__arc.is-today { animation: none !important; }
+
+/* The primary button without its canvas light trail: the same pearl pill and glow. */
+.cta.cta--static {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 0; border-radius: 999px; background: #F4F3F8; color: #07070A;
+  font: 700 15px/1 var(--sans); letter-spacing: -0.01em; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.4) inset, 0 18px 50px -14px rgba(143, 184, 255, 0.55), 0 0 70px -20px rgba(183, 166, 255, 0.6);
+  -webkit-tap-highlight-color: transparent;
+}
+.cta.cta--static:disabled { opacity: 0.55; cursor: not-allowed; }
+.cta.cta--static.cta--block { display: flex; width: 100%; }
+
+/* Gradient headline accent without the per-frame animation. */
+.grad-static { -webkit-background-clip: text; background-clip: text; color: transparent; }

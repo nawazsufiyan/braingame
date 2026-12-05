@@ -11,6 +11,7 @@ import { ZONES } from '../core/catalog.js';
 import { PrimaryButton, Eyebrow, Segmented, EASE, pad2 } from '../components/ui.jsx';
 import { Brand } from '../components/Shell.jsx';
 import { MemberCard } from '../components/Signature.jsx';
+import { blurFx, useLite } from '../core/perf.js';
 
 const LEVELS = [
   { load: 1, title: 'New to this', note: 'Start light and let the gym find your level' },
@@ -27,14 +28,15 @@ const WORDS = [
 ];
 
 const screen = {
-  initial: { opacity: 0, y: 24, filter: 'blur(12px)' },
-  animate: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: EASE, staggerChildren: 0.08 } },
-  exit: { opacity: 0, y: -16, filter: 'blur(12px)', transition: { duration: 0.35 } },
+  get initial() { return { opacity: 0, y: 24, ...blurFx(12) }; },
+  get animate() { return { opacity: 1, y: 0, ...blurFx(0), transition: { duration: 0.8, ease: EASE, staggerChildren: 0.08 } }; },
+  get exit() { return { opacity: 0, y: -16, ...blurFx(12), transition: { duration: 0.35 } }; },
 };
 const item = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } };
 
 export default function Onboarding({ onDone, signedIn = false, defaultName = '' }) {
   const reduce = useReducedMotion();
+  const lite = useLite();
   const [phase, setPhase] = useState(signedIn ? 'setup' : 'welcome');
   const [word, setWord] = useState(0);
   const [name, setName] = useState(defaultName);
@@ -60,7 +62,7 @@ export default function Onboarding({ onDone, signedIn = false, defaultName = '' 
     <div className="onb">
       <div className="onb__orb" aria-hidden="true">
         <Orb colors={orbColors} backgroundColor="#050506" size={phase === 'welcome' ? 1 : 0.8} glow={1.2} wobble={1} speed={0.8}
-          hoverIntensity={0.8} followCursor clickPulse intro paused={!!reduce} dpr={1.5} />
+          hoverIntensity={0.8} followCursor clickPulse intro paused={!!reduce || lite} dpr={1.5} />
       </div>
       <div className="onb__veil" aria-hidden="true" />
       <header className="onb__bar"><Brand /><span className="eyebrow">A members’ club for the mind</span></header>

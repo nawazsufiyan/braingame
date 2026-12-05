@@ -21,6 +21,7 @@ import PrivacyPage from './screens/Privacy.jsx';
 import { useAuth } from './lib/auth.js';
 import { Logo } from './lib/icons.jsx';
 import Arena from './arena/Arena.jsx';
+import { blurFx, useLite } from './core/perf.js';
 
 const SCREENS = { today: Today, program: Program, gym: Gym, progress: Progress, member: Member };
 const REST_AURORA = ['#2B3A67', '#6FC3FF', '#1B1F3B'];
@@ -39,14 +40,15 @@ function Splash({ label }) {
 export default function App() {
   const { phase, user } = useAuth();
   const route = useRoute();
+  const lite = useLite();
   if (route === 'privacy') return <PrivacyPage />;
   if (phase === 'loading') return <Splash label="Checking your membership" />;
   if (phase === 'opening') return <Splash label="Opening your locker" />;
-  if (phase === 'signedOut') return <ClickSpark {...SPARK}><Auth /><Toasts /></ClickSpark>;
-  return <Club user={user} />;
+  if (phase === 'signedOut') return <ClickSpark {...SPARK} disabled={lite}><Auth /><Toasts /></ClickSpark>;
+  return <Club user={user} lite={lite} />;
 }
 
-function Club({ user }) {
+function Club({ user, lite }) {
   const state = useGym();
   const route = useRoute();
   const [session, setSession] = useState(null);
@@ -59,7 +61,7 @@ function Club({ user }) {
 
   if (needsProfile || onboarding) {
     return (
-      <ClickSpark {...SPARK}>
+      <ClickSpark {...SPARK} disabled={lite}>
         <Onboarding signedIn={!!user} defaultName={user?.user_metadata?.name || user?.user_metadata?.full_name?.split(' ')[0] || ''}
           onDone={() => { history.replaceState(null, '', '#/today'); setOnboarding(false); }} />
         <Toasts />
@@ -73,15 +75,15 @@ function Club({ user }) {
   const Screen = SCREENS[route];
 
   return (
-    <ClickSpark {...SPARK} disabled={!!session}>
+    <ClickSpark {...SPARK} disabled={!!session || lite}>
       {!session && <Backdrop colors={aurora} />}
-      <div className="app" aria-hidden={session ? true : undefined}>
+      <div className="app" aria-hidden={session ? true : undefined} style={session ? { display: 'none' } : undefined}>
         <Header state={state} streak={streak(state)} />
         <main className="view">
           <AnimatePresence mode="wait">
             <motion.div key={route} className="route"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              exit={{ opacity: 0, y: -10, filter: 'blur(8px)', transition: { duration: 0.22, ease: EASE } }}>
+              exit={{ opacity: 0, y: -10, ...blurFx(8), transition: { duration: 0.22, ease: EASE } }}>
               <Screen state={state} onStart={setSession} />
             </motion.div>
           </AnimatePresence>

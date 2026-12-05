@@ -16,12 +16,13 @@ import { audio, buzz } from '../core/audio.js';
 import { haptic } from '../core/native.js';
 import breathe from '../exercises/breathe.js';
 import { PrimaryButton, Button, IconButton, ZoneChip, EASE, pad2 } from '../components/ui.jsx';
+import { blurFx } from '../core/perf.js';
 
 const MS_LABEL = { 'beat-keeper': 'Timing error' };
 const phaseMotion = {
-  initial: { opacity: 0, y: 26, scale: 0.97, filter: 'blur(10px)' },
-  animate: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transition: { duration: 0.5, ease: EASE } },
-  exit: { opacity: 0, y: -14, scale: 0.98, filter: 'blur(8px)', transition: { duration: 0.22 } },
+  get initial() { return { opacity: 0, y: 26, scale: 0.97, ...blurFx(10) }; },
+  get animate() { return { opacity: 1, y: 0, scale: 1, ...blurFx(0), transition: { duration: 0.5, ease: EASE } }; },
+  get exit() { return { opacity: 0, y: -14, scale: 0.98, ...blurFx(8), transition: { duration: 0.22 } }; },
 };
 
 export default function Arena({ plan, onClose }) {
@@ -67,7 +68,7 @@ export default function Arena({ plan, onClose }) {
           <div className="ar-prog"><motion.i animate={{ scaleX: hud.progress }} transition={{ duration: 0.4, ease: EASE }} /></div>
           <div className="ar-say" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={hud.say} initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }} transition={{ duration: 0.18 }}>{hud.say}</motion.span>
+              <motion.span key={hud.say} initial={{ opacity: 0, y: 6, ...blurFx(4) }} animate={{ opacity: 1, y: 0, ...blurFx(0) }} exit={{ opacity: 0, y: -6, ...blurFx(4) }} transition={{ duration: 0.18 }}>{hud.say}</motion.span>
             </AnimatePresence>
           </div>
         </>
@@ -225,7 +226,7 @@ function Intro({ ex, step, load, done }) {
           <Spec label="Load" value={`${pad2(load)}${step.deload ? ' · deload' : ''}`} />
           <Spec label="At this load" value={ex.describe(load)} wide />
         </div>
-        <div className="sticky-cta"><PrimaryButton block onClick={() => done()} kbd="Enter">Start set {step.set}<Icon name="arrow" size={17} /></PrimaryButton></div>
+        <div className="sticky-cta"><PrimaryButton plain block onClick={() => done()} kbd="Enter">Start set {step.set}<Icon name="arrow" size={17} /></PrimaryButton></div>
       </div>
     </motion.div>
   );
@@ -233,16 +234,16 @@ function Intro({ ex, step, load, done }) {
 
 function Countdown({ n }) {
   return (
-    <motion.div className="ar-countdown" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.1, filter: 'blur(10px)', transition: { duration: 0.2 } }}>
+    <motion.div className="ar-countdown" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.1, ...blurFx(10), transition: { duration: 0.2 } }}>
       <span className="ar-countdown__halo" />
       <motion.svg className="ar-countdown__ring" viewBox="0 0 100 100" aria-hidden="true">
         <motion.circle cx="50" cy="50" r="47" pathLength="1" initial={{ pathLength: 1 }} animate={{ pathLength: (n - 1) / 3 }} transition={{ duration: 0.5, ease: EASE }} />
       </motion.svg>
       <AnimatePresence mode="popLayout">
         <motion.b key={n} className="ar-countdown__n"
-          initial={{ opacity: 0, scale: 0.5, filter: 'blur(14px)' }}
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: { type: 'spring', stiffness: 320, damping: 22 } }}
-          exit={{ opacity: 0, scale: 1.6, filter: 'blur(14px)', transition: { duration: 0.25 } }}>{n}</motion.b>
+          initial={{ opacity: 0, scale: 0.5, ...blurFx(14) }}
+          animate={{ opacity: 1, scale: 1, ...blurFx(0), transition: { type: 'spring', stiffness: 320, damping: 22 } }}
+          exit={{ opacity: 0, scale: 1.6, ...blurFx(14), transition: { duration: 0.25 } }}>{n}</motion.b>
       </AnimatePresence>
     </motion.div>
   );
@@ -395,7 +396,7 @@ function Summary({ session, before, plan, done }) {
           </motion.div>
         )}
         {!session.sets.length && <motion.p className="lead" variants={pop}>Recovery logged. Rest is part of the program, not a break from it.</motion.p>}
-        <motion.div className="sticky-cta" variants={pop}><PrimaryButton block onClick={() => done()} kbd="Enter">Back to the club<Icon name="arrow" size={17} /></PrimaryButton></motion.div>
+        <motion.div className="sticky-cta" variants={pop}><PrimaryButton plain block onClick={() => done()} kbd="Enter">Back to the club<Icon name="arrow" size={17} /></PrimaryButton></motion.div>
       </motion.div>
     </motion.div>
   );

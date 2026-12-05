@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import BlurText from '../components/reactbits/BlurText/BlurText.jsx';
 import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard.jsx';
 import { Icon } from '../lib/icons.jsx';
 import { dayKeyOf } from '../core/util.js';
 import { WEEK, STRUCTURES, compile, summarize, estimateMinutes } from '../core/program.js';
 import { weekStatus, UP, DOWN } from '../core/progression.js';
-import { PrimaryButton, Button, Eyebrow, Tag, ZoneChip, PlanRow, stagger, rise, EASE, pad2 } from '../components/ui.jsx';
+import { PrimaryButton, Button, Eyebrow, Tag, ZoneChip, PlanRow, stagger, rise, EASE, pad2, FxTitle } from '../components/ui.jsx';
 import { TitleAccent } from './Today.jsx';
+import { blurFx } from '../core/perf.js';
 
 const METHOD = [
   ['layers', 'Sets and reps', 'A rep is one trial. A set is a fixed block of reps on one station. Most stations run two or three sets a session.'],
@@ -40,7 +40,7 @@ export default function Program({ state, onStart }) {
       <motion.header className="page-head" variants={rise}>
         <Eyebrow>The program</Eyebrow>
         <h1 className="sr-only">Your weekly split</h1>
-        <div aria-hidden="true"><BlurText text="Your weekly split." className="display page-title" delay={80} direction="bottom" trigger="mount" /></div>
+        <div aria-hidden="true"><FxTitle text="Your weekly split." className="display page-title" delay={80} /></div>
         <p className="lead">Six brain zones, trained like muscle groups: three focused days, a recovery day, a superset day, a full-brain circuit and a day off.</p>
       </motion.header>
 
@@ -62,9 +62,9 @@ export default function Program({ state, onStart }) {
       <motion.div variants={rise} className="dayview-wrap">
         <AnimatePresence mode="wait" custom={dir} initial={false}>
           <motion.article key={sel} className="panel dayview" custom={dir}
-            initial={{ opacity: 0, x: 40 * dir, filter: 'blur(10px)' }}
-            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, x: -40 * dir, filter: 'blur(10px)' }}
+            initial={{ opacity: 0, x: 40 * dir, ...blurFx(10) }}
+            animate={{ opacity: 1, x: 0, ...blurFx(0) }}
+            exit={{ opacity: 0, x: -40 * dir, ...blurFx(10) }}
             transition={{ duration: 0.42, ease: EASE }}>
             <div className="dayview__head">
               <div>

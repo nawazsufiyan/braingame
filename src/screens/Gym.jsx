@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import BlurText from '../components/reactbits/BlurText/BlurText.jsx';
 import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard.jsx';
 import Counter from '../components/reactbits/Counter/Counter.jsx';
 import { Icon, Glyph } from '../lib/icons.jsx';
@@ -8,7 +7,8 @@ import { clamp } from '../core/util.js';
 import { ZONES, ZONE_IDS, EX_LIST } from '../core/catalog.js';
 import { openGymPlan } from '../core/program.js';
 import { MAX_LOAD, zoneStrength } from '../core/progression.js';
-import { PrimaryButton, IconButton, Eyebrow, ZoneChip, Sheet, stagger, rise, EASE, pad2 } from '../components/ui.jsx';
+import { PrimaryButton, IconButton, Eyebrow, ZoneChip, Sheet, stagger, rise, EASE, pad2, FxTitle } from '../components/ui.jsx';
+import { blurFx } from '../core/perf.js';
 
 function StationSheet({ ex, state, onClose, onStart }) {
   const st = state.exercises[ex.id] ?? { load: state.profile.baseLoad ?? 1, bestLoad: 0, rating: 0, sets: 0 };
@@ -66,7 +66,7 @@ export default function Gym({ state, onStart }) {
       <motion.header className="page-head" variants={rise}>
         <Eyebrow>Open gym</Eyebrow>
         <h1 className="sr-only">The gym floor</h1>
-        <div aria-hidden="true"><BlurText text="The gym floor." className="display page-title" delay={80} direction="bottom" trigger="mount" /></div>
+        <div aria-hidden="true"><FxTitle text="The gym floor." className="display page-title" delay={80} /></div>
         <p className="lead">Twelve stations across six zones. Walk up to any of them for a single set, at any load you choose.</p>
       </motion.header>
 
@@ -89,9 +89,9 @@ export default function Gym({ state, onStart }) {
             const zc = ZONES[ex.zone].color;
             return (
               <motion.div key={ex.id} layout
-                initial={{ opacity: 0, scale: 0.94, filter: 'blur(8px)' }}
-                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, scale: 0.94, filter: 'blur(8px)' }}
+                initial={{ opacity: 0, scale: 0.94, ...blurFx(8) }}
+                animate={{ opacity: 1, scale: 1, ...blurFx(0) }}
+                exit={{ opacity: 0, scale: 0.94, ...blurFx(8) }}
                 transition={{ duration: 0.4, ease: EASE }}>
                 <SpotlightCard className="panel station-card" spotlightColor={zc} intensity={0.16} spotlightSize={300} borderGlow={0.8}
                   style={{ '--zc': zc }} role="button" tabIndex={0} aria-label={`${ex.name}: ${ex.skill}`}

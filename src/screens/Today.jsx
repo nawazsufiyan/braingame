@@ -1,5 +1,4 @@
 import { motion } from 'motion/react';
-import BlurText from '../components/reactbits/BlurText/BlurText.jsx';
 import GradientText from '../components/reactbits/GradientText/GradientText.jsx';
 import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard.jsx';
 import { Icon } from '../lib/icons.jsx';
@@ -7,8 +6,9 @@ import { dayKeyOf, weekNumber, fmtNum } from '../core/util.js';
 import { ZONES, ZONE_IDS } from '../core/catalog.js';
 import { DAY, STRUCTURES, compile, summarize, estimateMinutes } from '../core/program.js';
 import { bsi, streak, weekStatus, zoneStrength, totals, rankOf } from '../core/progression.js';
-import { PrimaryButton, Button, Eyebrow, Tag, ZoneChip, Num, Stat, PlanRow, Panel, PanelHead, stagger, rise, EASE, pad2 } from '../components/ui.jsx';
+import { PrimaryButton, Button, Eyebrow, Tag, ZoneChip, Num, Stat, PlanRow, Panel, PanelHead, stagger, rise, EASE, pad2, FxTitle } from '../components/ui.jsx';
 import { BrainOrb } from '../components/Signature.jsx';
+import { useLite } from '../core/perf.js';
 
 const greeting = (d) => (d.getHours() < 12 ? 'Good morning' : d.getHours() < 18 ? 'Good afternoon' : 'Good evening');
 
@@ -21,10 +21,13 @@ export function splitTitle(title) {
 export function TitleAccent({ title, zones, className = '' }) {
   const [head, accent] = splitTitle(title);
   const colors = (zones.length ? zones : ['memory', 'focus', 'spatial']).map((z) => ZONES[z].color);
+  const lite = useLite();
   return (
     <h2 className={`display ${className}`}>
       {head && <span>{head} </span>}
-      <GradientText colors={[...colors, colors[0]]} animationSpeed={7} className="accent">{accent}</GradientText>
+      {lite
+        ? <span className="accent grad-static" style={{ backgroundImage: `linear-gradient(100deg, ${colors.join(', ')})` }}>{accent}</span>
+        : <GradientText colors={[...colors, colors[0]]} animationSpeed={7} className="accent">{accent}</GradientText>}
     </h2>
   );
 }
@@ -58,7 +61,7 @@ export default function Today({ state, onStart }) {
         <Eyebrow>{now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} · Week {weekNumber(now)}</Eyebrow>
         <h1 className="sr-only">{hello}</h1>
         <div aria-hidden="true">
-          <BlurText text={hello} className="display page-title" delay={70} animateBy="words" direction="bottom" trigger="mount" />
+          <FxTitle text={hello} className="display page-title" delay={70} animateBy="words" />
         </div>
       </motion.header>
 

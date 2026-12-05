@@ -1,11 +1,10 @@
 import { motion } from 'motion/react';
-import BlurText from '../components/reactbits/BlurText/BlurText.jsx';
 import AnimatedList from '../components/reactbits/AnimatedList/AnimatedList.jsx';
 import { Icon, Glyph } from '../lib/icons.jsx';
 import { fmtDur } from '../core/util.js';
 import { ZONES, ZONE_IDS, EX_LIST } from '../core/catalog.js';
 import { bsi, zoneStrength, totals, streak, rankOf } from '../core/progression.js';
-import { Eyebrow, Stat, Panel, PanelHead, stagger, rise, pad2 } from '../components/ui.jsx';
+import { Eyebrow, Stat, Panel, PanelHead, stagger, rise, pad2, FxTitle } from '../components/ui.jsx';
 import { Radar, Trend, VolumeBars, Heatmap } from '../components/charts.jsx';
 import { useWidth } from '../lib/hooks.js';
 
@@ -65,7 +64,7 @@ export default function Progress({ state }) {
       <motion.header className="page-head" variants={rise}>
         <Eyebrow>Progress</Eyebrow>
         <h1 className="sr-only">Your training log</h1>
-        <div aria-hidden="true"><BlurText text="Your training log." className="display page-title" delay={80} direction="bottom" trigger="mount" /></div>
+        <div aria-hidden="true"><FxTitle text="Your training log." className="display page-title" delay={80} /></div>
       </motion.header>
 
       <Panel className="ledger">

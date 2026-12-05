@@ -7,6 +7,7 @@ import Dock from './reactbits/Dock/Dock.jsx';
 import { Icon, Logo } from '../lib/icons.jsx';
 import { go, useMedia, useToasts } from '../lib/hooks.js';
 import { rankOf } from '../core/progression.js';
+import { blurFx, useLite } from '../core/perf.js';
 
 export const TABS = [
   ['today', 'Today', 'bolt'],
@@ -19,6 +20,7 @@ export const TABS = [
 /** Full-bleed aurora, tinted with the zones being trained today. Paused for reduced motion. */
 export const Backdrop = memo(function Backdrop({ colors, dim = false }) {
   const reduce = useReducedMotion();
+  const lite = useLite();   // lite: the aurora is drawn once and held still
   return (
     <div className={`backdrop${dim ? ' backdrop--dim' : ''}`} aria-hidden="true">
       <div className="backdrop__aurora">
@@ -33,7 +35,7 @@ export const Backdrop = memo(function Backdrop({ colors, dim = false }) {
           layers={2}
           mouseInteraction={false}
           opacity={0.85}
-          paused={!!reduce}
+          paused={!!reduce || lite}
           dpr={1}
         />
       </div>
@@ -117,9 +119,9 @@ export function Toasts() {
       <AnimatePresence>
         {items.map((t) => (
           <motion.div key={t.id} className="toast" layout
-            initial={{ opacity: 0, y: 16, scale: 0.96, filter: 'blur(6px)' }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: 8, scale: 0.98, filter: 'blur(4px)' }}
+            initial={{ opacity: 0, y: 16, scale: 0.96, ...blurFx(6) }}
+            animate={{ opacity: 1, y: 0, scale: 1, ...blurFx(0) }}
+            exit={{ opacity: 0, y: 8, scale: 0.98, ...blurFx(4) }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}>
             {t.message}
           </motion.div>

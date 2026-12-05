@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useAnimate } from 'motion/react';
 import Orb from '../components/reactbits/Orb/Orb.jsx';
-import BlurText from '../components/reactbits/BlurText/BlurText.jsx';
 import { Icon } from '../lib/icons.jsx';
 import { useAuth, signIn, signUp, signInWithGoogle, continueAsGuest, friendly, clearNotice } from '../lib/auth.js';
 import { enabledProviders } from '../core/supabase.js';
 import { ZONES, ZONE_IDS } from '../core/catalog.js';
-import { PrimaryButton, Eyebrow, Segmented, EASE } from '../components/ui.jsx';
+import { PrimaryButton, Eyebrow, Segmented, EASE, FxTitle } from '../components/ui.jsx';
 import { Brand } from '../components/Shell.jsx';
 import { PrivacySheet } from './Privacy.jsx';
+import { blurFx, useLite } from '../core/perf.js';
 
 const item = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } };
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } };
@@ -45,6 +45,7 @@ function Field({ icon, label, children, trailing }) {
 
 export default function Auth() {
   const reduce = useReducedMotion();
+  const lite = useLite();
   const { notice } = useAuth();
   const [mode, setMode] = useState('in');
   const [name, setName] = useState('');
@@ -66,10 +67,10 @@ export default function Auth() {
     clearNotice();
   }, [notice]);
   useEffect(() => {
-    if (reduce) return undefined;
+    if (reduce || lite) return undefined;
     const t = setInterval(() => setZone((z) => (z + 1) % ZONE_IDS.length), 3200);
     return () => clearInterval(t);
-  }, [reduce]);
+  }, [reduce, lite]);
 
   const fail = (e) => {
     setError(friendly(e));
@@ -109,7 +110,7 @@ export default function Auth() {
     <div className="onb auth">
       <div className="onb__orb auth__orb" aria-hidden="true">
         <Orb colors={orbColors} backgroundColor="#050506" size={0.85} glow={1.1} wobble={1} speed={0.7}
-          hoverIntensity={0.6} followCursor clickPulse intro paused={!!reduce} dpr={1.5} />
+          hoverIntensity={0.6} followCursor clickPulse intro paused={!!reduce || lite} dpr={1.5} />
       </div>
       <div className="onb__veil" aria-hidden="true" />
       <header className="onb__bar"><Brand /><span className="eyebrow">A members’ club for the mind</span></header>
@@ -119,7 +120,7 @@ export default function Auth() {
           <motion.div variants={item}><Eyebrow>Membership · Six zones · Twelve stations</Eyebrow></motion.div>
           <h1 className="sr-only">Your mind, on a program.</h1>
           <div aria-hidden="true" className="auth__title">
-            <BlurText text="Your mind," className="display auth__title-line" delay={90} animateBy="words" direction="bottom" trigger="mount" />
+            <FxTitle text="Your mind," className="display auth__title-line" delay={90} animateBy="words" />
             <motion.span className="display auth__title-line auth__title-accent" variants={item}>
               on a <span className="holo-text">program.</span>
             </motion.span>
@@ -136,8 +137,8 @@ export default function Auth() {
           <span className="auth__card-sheen" aria-hidden="true" />
           <div className="auth__head">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={mode} initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -8, filter: 'blur(6px)' }} transition={{ duration: 0.3, ease: EASE }}>
+              <motion.div key={mode} initial={{ opacity: 0, y: 8, ...blurFx(6) }} animate={{ opacity: 1, y: 0, ...blurFx(0) }}
+                exit={{ opacity: 0, y: -8, ...blurFx(6) }} transition={{ duration: 0.3, ease: EASE }}>
                 <h2 className="display auth__h2">{mode === 'in' ? 'Welcome back.' : 'Join the club.'}</h2>
                 <p className="fine">{mode === 'in' ? 'Sign in to pick up your program where you left it.' : 'Create your membership. It takes ten seconds.'}</p>
               </motion.div>
