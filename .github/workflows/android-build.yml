@@ -20,17 +20,17 @@ jobs:
 
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Capacitor CLI 9 requires Node 24+, supabase-js 22+, Vite 20.19+.
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -79,28 +79,36 @@ jobs:
 
       - name: Verify signatures and collect outputs
         run: |
-          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
-          AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -n 1)
-          case "$APK" in *unsigned*) echo "::error::APK is unsigned"; exit 1;; esac
-          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
-          "$APKSIGNER" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
-          jarsigner -verify "$AAB" > /dev/null && echo "AAB signature verified"
+          set -euo pipefail
+          ls -l android/app/build/outputs/apk/release android/app/build/outputs/bundle/release
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          AAB=$(find android/app/build/outputs/bundle/release -name '*.aab' | head -n 1)
+          echo "APK: $APK"; echo "AAB: $AAB"
+          if [ -z "$APK" ] || [ -z "$AAB" ]; then echo "::error::Release outputs not found"; exit 1; fi
+          case "$APK" in *unsigned*) echo "::error::APK is unsigned (check signing secrets)"; exit 1;; esac
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)
+          echo "apksigner: $APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | grep -E "Verified using|Signer #1 certificate (DN|SHA-256)"
+          jarsigner -verify "$AAB" | tail -n 1
           mkdir -p release
           cp "$APK" release/VirtualBrainGym-release.apk
           cp "$AAB" release/VirtualBrainGym-release.aab
           ls -l release
-          echo "### Virtual Brain Gym build ${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "Signed APK and AAB are attached to this run as artifacts." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Virtual Brain Gym build ${{ github.run_number }}"
+            echo "Signed \`VirtualBrainGym-release.apk\` and \`VirtualBrainGym-release.aab\` are attached to this run under Artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: VirtualBrainGym-release.apk
           path: release/VirtualBrainGym-release.apk
           if-no-files-found: error
 
       - name: Upload AAB
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: VirtualBrainGym-release.aab
           path: release/VirtualBrainGym-release.aab
