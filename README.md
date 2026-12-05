@@ -41,6 +41,21 @@ Members sign in with email and password (or Google, once it is enabled in Supaba
 
 Sync is local-first: every change is saved on the device immediately, then uploaded a moment later (and when the tab is hidden or the connection returns). "Train without an account" keeps everything on the device; creating an account later uploads that progress.
 
+**Deleting an account:** Member → Account → Delete account calls the `delete_own_account()` database function (`supabase/migrations/20261205000000_delete_own_account.sql`), which removes the caller's rows and their `auth.users` record, then the app clears the device. The privacy policy is in the app and at `/#/privacy`.
+
+## Android app (Capacitor)
+
+The same web build runs as a native Android app: `com.virtualbraingym.app`, "Virtual Brain Gym". The Android Studio project is in `android/`.
+
+```bash
+npm run android:sync   # build the web app and copy it into android/
+npm run android:open   # open in Android Studio to run or build an APK / AAB
+```
+
+Requires Android Studio (with its JDK and Android SDK). Native extras: haptics on drill taps, load increases, streaks and finished sessions; a dark status bar; edge-to-edge layout with safe-area padding.
+
+**Google sign-in in the app** opens the system browser and returns through the deep link `com.virtualbraingym.app://callback`. Add that exact URL to Supabase → Authentication → URL Configuration → Redirect URLs.
+
 **Deploying:** the app is a static Vite build. On Vercel, add the two `VITE_SUPABASE_*` variables to the project and deploy.
 
 ## What is in the gym
@@ -90,7 +105,9 @@ src/
   components/         shared UI, charts, signature pieces
   components/reactbits/  components from reactbits.dev
   lib/                auth state, hooks and icons
-supabase/migrations/  database schema and row level security
+supabase/migrations/  database schema, row level security, account deletion
+android/              native Android project (Capacitor)
+capacitor.config.json app id, name and native plugin settings
   styles/             design tokens and stylesheets
 ```
 

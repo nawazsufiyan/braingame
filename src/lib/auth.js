@@ -5,11 +5,13 @@ import { useSyncExternalStore } from 'react';
 import { supabase, cloudEnabled } from '../core/supabase.js';
 import { attach, detach, flush, wipe, syncStatus } from '../core/cloud.js';
 import { store } from '../core/store.js';
+import { isNative, NATIVE_AUTH_REDIRECT, onDeepLink } from '../core/native.js';
 
 const GUEST_KEY = 'virtualgym.guest';
 const readGuest = () => { try { return localStorage.getItem(GUEST_KEY) === '1'; } catch { return false; } };
 const writeGuest = (on) => { try { on ? localStorage.setItem(GUEST_KEY, '1') : localStorage.removeItem(GUEST_KEY); } catch { /* ignore */ } };
 
+// notice: { text, ok } shown once on the sign-in screen (OAuth errors, "account deleted").
 let auth = { phase: cloudEnabled ? 'loading' : 'local', user: null, notice: null };
 const listeners = new Set();
 function set(next) {
@@ -21,7 +23,7 @@ const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn)
 // An OAuth provider can bounce back with ?error=...; keep the message for the sign-in screen.
 const params = new URLSearchParams(location.search);
 if (params.has('error') || params.has('error_description')) {
-  auth.notice = params.get('error_description') || params.get('error');
+  auth.notice = { text: params.get('error_description') || params.get('error'), ok: false };
   history.replaceState(null, '', location.pathname + location.hash);
 }
 
@@ -48,6 +50,23 @@ function onSession(session) {
 
 if (supabase) {
   supabase.auth.onAuthStateChange((_event, session) => onSession(session));
+
+  // Android app: Google returns to com.virtualbraingym.app://callback?code=... (PKCE).
+  const handled = new Set();
+  onDeepLink(async (url) => {
+    if (`${url.protocol}//${url.host}` !== NATIVE_AUTH_REDIRECT || handled.has(url.href)) return;
+    handled.add(url.href);
+    const q = url.searchParams;
+    const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
+    const err = q.get('error_description') || q.get('error') || hash.get('error_description');
+    if (err) { set({ notice: { text: err, ok: false } }); return; }
+    const code = q.get('code');
+    if (!code) return;
+    set({ phase: 'loading' });
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) set({ phase: readGuest() ? 'guest' : 'signedOut', notice: { text: friendly(error), ok: false } });
+    // success: onAuthStateChange(SIGNED_IN) takes it from here
+  });
 }
 
 export function useAuth() {
@@ -92,6 +111,17 @@ export async function signUp(name, email, password) {
 }
 
 export async function signInWithGoogle() {
+  if (isNative) {
+    // Google refuses sign-in inside embedded web views, so open the system browser.
+    // Capacitor hands any off-app URL to the OS; the deep link above brings the code back.
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: NATIVE_AUTH_REDIRECT, skipBrowserRedirect: true },
+    });
+    if (error) throw error;
+    window.location.href = data.url;
+    return;
+  }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: `${location.origin}${location.pathname}` },
@@ -109,6 +139,31 @@ export async function signOut() {
   writeGuest(false);
   location.hash = '#/today';
   set({ phase: 'signedOut', user: null, notice: null });
+}
+
+/** Remove every trace of the app from this device (training copy, guest flag, auth tokens). */
+function clearDevice() {
+  store.reset();
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith('virtualgym') || k.startsWith('sb-')) localStorage.removeItem(k);
+    }
+  } catch { /* ignore */ }
+}
+
+/**
+ * Permanently delete the signed-in account: the RPC removes every progress row and the
+ * auth.users record server-side, then this device is cleared and signed out.
+ */
+export async function deleteAccount() {
+  const { error } = await supabase.rpc('delete_own_account');
+  if (error) throw error;
+  attachedFor = null;
+  detach();
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  clearDevice();
+  location.hash = '#/today';
+  set({ phase: 'signedOut', user: null, notice: { text: 'Your account and all of its training data have been deleted.', ok: true } });
 }
 
 export function continueAsGuest() {

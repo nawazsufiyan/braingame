@@ -17,6 +17,7 @@ import Progress from './screens/Progress.jsx';
 import Member from './screens/Member.jsx';
 import Onboarding from './screens/Onboarding.jsx';
 import Auth from './screens/Auth.jsx';
+import PrivacyPage from './screens/Privacy.jsx';
 import { useAuth } from './lib/auth.js';
 import { Logo } from './lib/icons.jsx';
 import Arena from './arena/Arena.jsx';
@@ -37,6 +38,8 @@ function Splash({ label }) {
 
 export default function App() {
   const { phase, user } = useAuth();
+  const route = useRoute();
+  if (route === 'privacy') return <PrivacyPage />;
   if (phase === 'loading') return <Splash label="Checking your membership" />;
   if (phase === 'opening') return <Splash label="Opening your locker" />;
   if (phase === 'signedOut') return <ClickSpark {...SPARK}><Auth /><Toasts /></ClickSpark>;

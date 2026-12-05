@@ -13,7 +13,7 @@ export const ROUTES = ['today', 'program', 'gym', 'progress', 'member'];
 export function useRoute() {
   const read = () => {
     const r = location.hash.replace(/^#\//, '');
-    return ROUTES.includes(r) ? r : 'today';
+    return ROUTES.includes(r) || r === 'privacy' ? r : 'today';
   };
   const [route, setRoute] = useState(read);
   useEffect(() => {

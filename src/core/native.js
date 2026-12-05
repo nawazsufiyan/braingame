@@ -1,0 +1,84 @@
+// Native (Capacitor) integration. Every export is a safe no-op in the browser,
+// so the web / PWA build behaves exactly as before.
+
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { StatusBar, Style } from '@capacitor/status-bar';
+
+export const isNative = Capacitor.isNativePlatform();
+
+/** Where Google sends the user back to inside the Android app (see AndroidManifest.xml). */
+export const NATIVE_AUTH_REDIRECT = 'com.virtualbraingym.app://callback';
+
+/** Light status-bar icons over the app's near-black canvas. */
+async function styleStatusBar() {
+  try {
+    await StatusBar.setStyle({ style: Style.Dark });
+    // Only honoured on Android 14 and older; newer versions are always edge-to-edge,
+    // where the app's own background (#050506) shows behind the bar.
+    await StatusBar.setBackgroundColor({ color: '#050506' }).catch(() => {});
+  } catch { /* plugin unavailable */ }
+}
+
+/**
+ * Deep links: com.virtualbraingym.app://callback?code=... arrives here after Google sign-in.
+ * The handler is given the parsed URL and finishes the Supabase session.
+ */
+export function onDeepLink(handler) {
+  if (!isNative) return () => {};
+  const sub = App.addListener('appUrlOpen', ({ url }) => {
+    try { handler(new URL(url)); } catch (e) { console.warn('[native] bad deep link', url, e); }
+  });
+  // A cold start from the link: the event can fire before listeners exist, so also ask for it.
+  App.getLaunchUrl().then((r) => { if (r?.url) handler(new URL(r.url)); }).catch(() => {});
+  return () => { sub.then((s) => s.remove()); };
+}
+
+export function initNative() {
+  if (!isNative) return;
+  document.documentElement.classList.add('is-native', `is-${Capacitor.getPlatform()}`);
+  styleStatusBar();
+}
+
+// ---- haptics ----
+let enabled = true;
+export function configureHaptics(on) { enabled = on !== false; }
+
+const vib = (pattern) => { try { navigator.vibrate?.(pattern); } catch { /* unsupported */ } };
+
+/** Subtle feedback: native Taptic / vibration engine on devices, navigator.vibrate on the web. */
+export const haptic = {
+  /** A drill tap. */
+  tap() {
+    if (!enabled) return;
+    if (isNative) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+    else vib(8);
+  },
+  /** A rep scored right or wrong. */
+  rep(ok) {
+    if (!enabled) return;
+    if (isNative) {
+      if (ok) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+      else Haptics.notification({ type: NotificationType.Warning }).catch(() => {});
+    } else vib(ok ? 10 : [30, 40, 30]);
+  },
+  /** Load went up / a record. */
+  up() {
+    if (!enabled) return;
+    if (isNative) Haptics.impact({ style: ImpactStyle.Medium }).catch(() => {});
+    else vib([12, 60, 18]);
+  },
+  /** Streak extended. */
+  streak() {
+    if (!enabled) return;
+    if (isNative) Haptics.impact({ style: ImpactStyle.Heavy }).catch(() => {});
+    else vib([20, 80, 20, 80, 30]);
+  },
+  /** Session complete. */
+  success() {
+    if (!enabled) return;
+    if (isNative) Haptics.notification({ type: NotificationType.Success }).catch(() => {});
+    else vib([15, 70, 25]);
+  },
+};

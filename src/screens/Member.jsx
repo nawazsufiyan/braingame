@@ -4,7 +4,8 @@ import BlurText from '../components/reactbits/BlurText/BlurText.jsx';
 import GlareHover from '../components/reactbits/GlareHover/GlareHover.jsx';
 import { Icon } from '../lib/icons.jsx';
 import { toast } from '../lib/hooks.js';
-import { useAuth, useSync, signOut, leaveGuest, resetAll } from '../lib/auth.js';
+import { useAuth, useSync, signOut, leaveGuest, resetAll, deleteAccount, friendly } from '../lib/auth.js';
+import { PrivacySheet } from './Privacy.jsx';
 import { flush, syncStatus as syncStore } from '../core/cloud.js';
 const syncStatus = () => syncStore.get();
 import { fmtNum } from '../core/util.js';
@@ -23,10 +24,40 @@ const ago = (t) => {
 };
 const SYNC_LABEL = { synced: 'Synced', syncing: 'Syncing', offline: 'Offline', error: 'Sync paused', off: 'Local' };
 
+function DeleteAccountSheet({ open, onClose }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [typed, setTyped] = useState('');
+  const close = () => { if (!busy) { setTyped(''); setError(null); onClose(); } };
+  const confirm = async () => {
+    setBusy(true); setError(null);
+    try { await deleteAccount(); } catch (e) { setError(friendly(e)); setBusy(false); }
+  };
+  return (
+    <Sheet open={open} onClose={close} label="Delete account">
+      <div className="station">
+        <h2 className="display sheet-title">Delete your account?</h2>
+        <p className="lead">This permanently deletes your account, membership card, every session, load, record and streak from our servers and from this device. It cannot be undone.</p>
+        <label className="field">
+          <span className="field__label">Type DELETE to confirm</span>
+          <input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="DELETE" />
+        </label>
+        {error && <p className="auth__msg is-error" role="alert"><Icon name="x" size={15} />{error}</p>}
+        <div className="btn-row">
+          <Button variant="ghost" onClick={close} disabled={busy}>Keep my account</Button>
+          <Button variant="danger" icon="x" onClick={confirm} disabled={busy || typed.trim().toUpperCase() !== 'DELETE'}>{busy ? 'Deleting' : 'Delete forever'}</Button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
 function Account() {
   const { phase, user } = useAuth();
   const sync = useSync();
   const [busy, setBusy] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
+  const [del, setDel] = useState(false);
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t); }, []);
 
@@ -38,6 +69,10 @@ function Account() {
         <Setting title="Back up your progress" note="You are training as a guest, so everything lives on this device only. Create an account and it is uploaded and synced.">
           <Button size="sm" icon="cloud" onClick={leaveGuest}>Sign up</Button>
         </Setting>
+        <Setting title="Privacy policy" note="What we store and how to delete it">
+          <Button size="sm" variant="ghost" onClick={() => setPrivacy(true)}>Read</Button>
+        </Setting>
+        <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
       </Panel>
     );
   }
@@ -56,6 +91,14 @@ function Account() {
       <Setting title="Sign out" note="Uploads anything pending, then clears this device">
         <Button size="sm" variant="ghost" icon="logout" disabled={busy} onClick={async () => { setBusy(true); await signOut(); }}>{busy ? 'Signing out' : 'Sign out'}</Button>
       </Setting>
+      <Setting title="Privacy policy" note="What we store, where it lives and your choices">
+        <Button size="sm" variant="ghost" onClick={() => setPrivacy(true)}>Read</Button>
+      </Setting>
+      <Setting title="Delete account" note="Permanently remove your account and all training data">
+        <Button size="sm" variant="danger" onClick={() => setDel(true)}>Delete account</Button>
+      </Setting>
+      <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
+      <DeleteAccountSheet open={del} onClose={() => setDel(false)} />
     </Panel>
   );
 }
@@ -144,7 +187,7 @@ export default function Member({ state }) {
           <Button size="sm" variant="ghost" onClick={() => setConfirm(true)}>Reset</Button>
         </Setting>
       </Panel>
-      <p className="colophon">Virtual Gym · prototype · {signedIn ? 'synced to your account' : 'your data stays on this device'}</p>
+      <p className="colophon">Virtual Gym · prototype · {signedIn ? 'synced to your account' : 'your data stays on this device'} · <a href="#/privacy">Privacy</a></p>
 
       <Sheet open={confirm} onClose={() => setConfirm(false)} label="Reset everything">
         <div className="station">

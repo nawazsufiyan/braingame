@@ -42,7 +42,10 @@
   --r: 18px;
   --r-lg: 28px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
   /* z-index scale */
   --z-nav: 20;
   --z-arena: 50;
@@ -58,7 +61,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; color-scheme: dark; scrollbar-width: thin; scrollbar-color: #26262E transparent; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; color-scheme: dark; scrollbar-width: thin; scrollbar-color: #26262E transparent; }
 body {
   margin: 0;
   min-height: 100dvh;
@@ -68,8 +71,18 @@ body {
   letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: none;            /* no pull-to-refresh or rubber-band on the page */
+  -webkit-user-select: none;              /* an app, not a document: no accidental selection */
+  user-select: none;
+  -webkit-touch-callout: none;            /* no long-press callout / link preview */
 }
+/* Text people type or may want to copy stays selectable. */
+input, textarea, select, [contenteditable="true"], .selectable, .selectable * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+img, svg, canvas { -webkit-user-drag: none; }
 body.in-arena { overflow: hidden; }
 h1, h2, h3, h4, p, ol, ul, figure { margin: 0; }
 a { color: inherit; text-decoration: none; }

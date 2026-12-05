@@ -1,0 +1,21 @@
+{
+  "appId": "com.virtualbraingym.app",
+  "appName": "Virtual Brain Gym",
+  "webDir": "dist",
+  "backgroundColor": "#050506",
+  "android": {
+    "backgroundColor": "#050506",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#050506"
+    }
+  }
+}

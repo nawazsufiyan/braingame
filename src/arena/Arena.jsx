@@ -13,6 +13,7 @@ import { EXERCISES, ZONES, ZONE_IDS } from '../core/catalog.js';
 import { applySet, recordSession, bsi, zoneStrength, verdictOf, streak, UP, DOWN } from '../core/progression.js';
 import { loadForStep } from '../core/program.js';
 import { audio, buzz } from '../core/audio.js';
+import { haptic } from '../core/native.js';
 import breathe from '../exercises/breathe.js';
 import { PrimaryButton, Button, IconButton, ZoneChip, EASE, pad2 } from '../components/ui.jsx';
 
@@ -154,7 +155,7 @@ async function run({ plan, signal, setView, setHud, setFlash }) {
         say: (text) => setHud((h) => ({ ...h, say: text })),
         mark: (ok) => {
           if (ok) audio.good(); else audio.bad();
-          buzz(ok ? 10 : [30, 40, 30]);
+          buzz(ok);
           setFlash({ ok, n: ++flashes });
         },
       };
@@ -187,9 +188,13 @@ async function run({ plan, signal, setView, setHud, setFlash }) {
   if (fault) console.error('[arena]', fault);
   if (!log.sets.length && !completed) return;
 
+  const streakBefore = streak(state);
   const session = recordSession(state, plan, log, completed && !fault);
   store.save();
-  if (session.completed) audio.finish();
+  if (session.completed) {
+    audio.finish();
+    if (streak(state) > streakBefore) setTimeout(() => haptic.streak(), 450);
+  }
   await until(null, (done) => setView({
     phase: 'summary', session, before, plan, done, zone: null,
     title: 'Session summary', subtitle: new Date(session.ts).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }),

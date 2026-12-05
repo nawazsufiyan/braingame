@@ -8,6 +8,7 @@ import { enabledProviders } from '../core/supabase.js';
 import { ZONES, ZONE_IDS } from '../core/catalog.js';
 import { PrimaryButton, Eyebrow, Segmented, EASE } from '../components/ui.jsx';
 import { Brand } from '../components/Shell.jsx';
+import { PrivacySheet } from './Privacy.jsx';
 
 const item = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } };
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } };
@@ -51,14 +52,19 @@ export default function Auth() {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(null);           // 'email' | 'google' | null
-  const [error, setError] = useState(notice);
-  const [info, setInfo] = useState(null);
+  const [error, setError] = useState(notice && !notice.ok ? notice.text : null);
+  const [info, setInfo] = useState(notice?.ok ? notice.text : null);
   const [formRef, animate] = useAnimate();
   const [google, setGoogle] = useState(null);       // null = unknown, true / false once checked
   const [zone, setZone] = useState(0);
+  const [privacy, setPrivacy] = useState(false);
 
   useEffect(() => { enabledProviders().then((p) => setGoogle(!!p.google)); }, []);
-  useEffect(() => { if (notice) clearNotice(); }, [notice]);
+  useEffect(() => {
+    if (!notice) return;
+    if (notice.ok) { setInfo(notice.text); setError(null); } else setError(notice.text);
+    clearNotice();
+  }, [notice]);
   useEffect(() => {
     if (reduce) return undefined;
     const t = setInterval(() => setZone((z) => (z + 1) % ZONE_IDS.length), 3200);
@@ -193,8 +199,12 @@ export default function Auth() {
             <button type="button" className="link" onClick={continueAsGuest}>Train without an account</button>
             <span className="fine"> · progress stays on this device</span>
           </p>
+          <p className="auth__legal fine">
+            By continuing you agree to our <button type="button" className="link" onClick={() => setPrivacy(true)}>Privacy policy</button>.
+          </p>
         </motion.section>
       </motion.div>
+      <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
     </div>
   );
 }
