@@ -8,8 +8,22 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 
 export const isNative = Capacitor.isNativePlatform();
 
-/** Where Google sends the user back to inside the Android app (see AndroidManifest.xml). */
-export const NATIVE_AUTH_REDIRECT = 'com.virtualbraingym.app://callback';
+/** The Windows desktop app (Electron): its preload exposes window.desktop. */
+const desktop = typeof window !== 'undefined' ? window.desktop : undefined;
+export const isDesktop = !!desktop;
+
+/**
+ * Where Google sends the user back to inside the app: the Android intent filter
+ * (AndroidManifest.xml) or the Windows protocol handler (electron/main.cjs).
+ */
+export const NATIVE_AUTH_REDIRECT = isDesktop ? 'virtualbraingym://callback' : 'com.virtualbraingym.app://callback';
+
+/** Open a URL outside the app: the default browser on desktop, the system browser on Android. */
+export function openExternal(url) {
+  if (isDesktop) return desktop.openExternal(url);
+  window.location.href = url;   // Capacitor hands off-app URLs to the OS
+  return undefined;
+}
 
 /** Light status-bar icons over the app's near-black canvas. */
 async function styleStatusBar() {
@@ -26,6 +40,12 @@ async function styleStatusBar() {
  * The handler is given the parsed URL and finishes the Supabase session.
  */
 export function onDeepLink(handler) {
+  if (isDesktop) {
+    const parse = (url) => { try { handler(new URL(url)); } catch (e) { console.warn('[desktop] bad deep link', url, e); } };
+    const off = desktop.onDeepLink(parse);
+    desktop.launchUrl().then((u) => { if (u) parse(u); }).catch(() => {});
+    return off;
+  }
   if (!isNative) return () => {};
   const sub = App.addListener('appUrlOpen', ({ url }) => {
     try { handler(new URL(url)); } catch (e) { console.warn('[native] bad deep link', url, e); }
@@ -36,6 +56,7 @@ export function onDeepLink(handler) {
 }
 
 export function initNative() {
+  if (isDesktop) document.documentElement.classList.add('is-desktop-app');
   if (!isNative) return;
   document.documentElement.classList.add('is-native', `is-${Capacitor.getPlatform()}`);
   styleStatusBar();

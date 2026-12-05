@@ -9,6 +9,7 @@ import { PrimaryButton, Eyebrow, Segmented, EASE, FxTitle } from '../components/
 import { Brand } from '../components/Shell.jsx';
 import { PrivacySheet } from './Privacy.jsx';
 import { blurFx, useLite } from '../core/perf.js';
+import { isDesktop } from '../core/native.js';
 
 const item = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } };
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } };
@@ -100,7 +101,12 @@ export default function Auth() {
   const withGoogle = async () => {
     if (google === false) { fail(new Error('Google sign-in is not switched on for this gym yet. Use email for now.')); return; }
     setBusy('google'); setError(null);
-    try { await signInWithGoogle(); } catch (err) { fail(err); setBusy(null); }
+    try {
+      await signInWithGoogle();
+      // Desktop: sign-in continues in the browser. Coming back to the window (with or
+      // without finishing) clears the spinner; a completed sign-in takes over from here.
+      if (isDesktop) window.addEventListener('focus', () => setBusy(null), { once: true });
+    } catch (err) { fail(err); setBusy(null); }
   };
 
   const z = ZONES[ZONE_IDS[zone]];

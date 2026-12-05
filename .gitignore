@@ -11,3 +11,6 @@ __pycache__/
 *.jks
 *.p12
 keystore.properties
+
+# Electron installer output
+release-desktop/

@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { supabase, cloudEnabled } from '../core/supabase.js';
 import { attach, detach, flush, wipe, syncStatus } from '../core/cloud.js';
 import { store } from '../core/store.js';
-import { isNative, NATIVE_AUTH_REDIRECT, onDeepLink } from '../core/native.js';
+import { isNative, isDesktop, NATIVE_AUTH_REDIRECT, onDeepLink, openExternal } from '../core/native.js';
 
 const GUEST_KEY = 'virtualgym.guest';
 const readGuest = () => { try { return localStorage.getItem(GUEST_KEY) === '1'; } catch { return false; } };
@@ -111,15 +111,15 @@ export async function signUp(name, email, password) {
 }
 
 export async function signInWithGoogle() {
-  if (isNative) {
-    // Google refuses sign-in inside embedded web views, so open the system browser.
-    // Capacitor hands any off-app URL to the OS; the deep link above brings the code back.
+  if (isNative || isDesktop) {
+    // Google refuses sign-in inside embedded web views, so open the system browser;
+    // the deep link above brings the code back.
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: NATIVE_AUTH_REDIRECT, skipBrowserRedirect: true },
     });
     if (error) throw error;
-    window.location.href = data.url;
+    await openExternal(data.url);
     return;
   }
   const { error } = await supabase.auth.signInWithOAuth({

@@ -60,6 +60,19 @@ Requires Android Studio (with its JDK and Android SDK). Native extras: haptics o
 
 **Deploying:** the app is a static Vite build. On Vercel, add the two `VITE_SUPABASE_*` variables to the project and deploy.
 
+## Windows app (Electron)
+
+The same web build also ships as a Windows desktop app, "Virtual Brain Gym", with an NSIS `Setup.exe` installer (choose the install folder, Start menu and desktop shortcuts). The Electron shell is in `electron/`; the installer settings are the `build` block in `package.json`.
+
+```bash
+npm run desktop        # build and open the app in Electron
+npm run desktop:dist   # build release-desktop/VirtualBrainGym-Setup-<version>.exe
+```
+
+Google sign-in opens in the default browser and returns to the app through the `virtualbraingym://callback` link, which the app registers for the current user. Add `virtualbraingym://callback` to the Supabase project's Auth redirect URLs.
+
+**Cloud builds:** every push to `main` (or a manual run) of `.github/workflows/windows-build.yml` builds `VirtualBrainGym-Setup.exe`, attached to the run under Actions. It uses the `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` secrets. The installer is not code-signed yet, so Windows SmartScreen asks once: **More info → Run anyway**.
+
 ## What is in the gym
 
 | Zone | Trains | Stations |
@@ -109,6 +122,7 @@ src/
   lib/                auth state, hooks and icons
 supabase/migrations/  database schema, row level security, account deletion
 android/              native Android project (Capacitor)
+electron/             Windows desktop shell (Electron main + preload)
 capacitor.config.json app id, name and native plugin settings
   styles/             design tokens and stylesheets
 ```

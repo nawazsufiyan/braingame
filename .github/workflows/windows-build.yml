@@ -1,0 +1,76 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Windows installer (Setup.exe)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create .env.local from secrets
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY repository secret"
+            exit 1
+          fi
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_ANON_KEY" > .env.local
+
+      - name: Build web app
+        run: npm run build
+
+      # No code-signing certificate yet: Windows SmartScreen will show "More info > Run anyway".
+      - name: Build NSIS installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win nsis --x64 --publish never -c.buildVersion="2.0.${{ github.run_number }}"
+
+      - name: Collect installer
+        run: |
+          set -euo pipefail
+          ls -l release-desktop
+          EXE=$(find release-desktop -maxdepth 1 -name '*Setup*.exe' | head -n 1)
+          if [ -z "$EXE" ]; then echo "::error::Installer not found"; exit 1; fi
+          mkdir -p out
+          cp "$EXE" out/VirtualBrainGym-Setup.exe
+          ls -l out
+          {
+            echo "### Virtual Brain Gym for Windows, build ${{ github.run_number }}"
+            echo "\`VirtualBrainGym-Setup.exe\` is attached to this run under Artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v5
+        with:
+          name: VirtualBrainGym-Setup.exe
+          path: out/VirtualBrainGym-Setup.exe
+          if-no-files-found: error
