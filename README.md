@@ -54,6 +54,8 @@ npm run android:open   # open in Android Studio to run or build an APK / AAB
 
 Requires Android Studio (with its JDK and Android SDK). Native extras: haptics on drill taps, load increases, streaks and finished sessions; a dark status bar; edge-to-edge layout with safe-area padding.
 
+**Cloud builds:** every push to `main` (or a manual run) of `.github/workflows/android-build.yml` builds a signed `VirtualBrainGym-release.apk` (install directly on a phone) and `VirtualBrainGym-release.aab` (Google Play), attached to the run under Actions. It needs these repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. The version code is 100 + the run number, so each build updates the previous install. Keep the release keystore backed up: every update must be signed with it.
+
 **Google sign-in in the app** opens the system browser and returns through the deep link `com.virtualbraingym.app://callback`. Add that exact URL to Supabase → Authentication → URL Configuration → Redirect URLs.
 
 **Deploying:** the app is a static Vite build. On Vercel, add the two `VITE_SUPABASE_*` variables to the project and deploy.

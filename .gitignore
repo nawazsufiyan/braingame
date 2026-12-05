@@ -7,3 +7,7 @@ __pycache__/
 !.env.example
 .vercel
 .claude/settings.local.json
+*.keystore
+*.jks
+*.p12
+keystore.properties
