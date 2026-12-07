@@ -60,6 +60,12 @@ Requires Android Studio (with its JDK and Android SDK). Native extras: haptics o
 
 **Deploying:** the app is a static Vite build. On Vercel, add the two `VITE_SUPABASE_*` variables to the project and deploy.
 
+## iPhone app (Capacitor)
+
+The same web build runs as an iOS app with the same bundle ID, `com.virtualbraingym.app`. The Xcode project is in `ios/` (Swift Package Manager, no CocoaPods). Google sign-in uses the same `com.virtualbraingym.app://callback` link as Android.
+
+**Cloud builds, no Mac needed:** every push to `main` (or a manual run) of `.github/workflows/ios-build.yml` builds an **unsigned** `VirtualBrainGym-unsigned.ipa` on a macOS runner and attaches it to the run under Actions. To put it on your iPhone, download it and open it in [Sideloadly](https://sideloadly.io) (Windows or Mac) or AltStore, sign in with your Apple ID, and install. A free Apple ID's installs expire after 7 days; reinstall to renew. Turn on Developer Mode on the phone (Settings → Privacy & Security) and trust the developer profile (Settings → General → VPN & Device Management) the first time.
+
 ## Windows app (Electron)
 
 The same web build also ships as a Windows desktop app, "Virtual Brain Gym", with an NSIS `Setup.exe` installer (choose the install folder, Start menu and desktop shortcuts). The Electron shell is in `electron/`; the installer settings are the `build` block in `package.json`.
@@ -122,6 +128,7 @@ src/
   lib/                auth state, hooks and icons
 supabase/migrations/  database schema, row level security, account deletion
 android/              native Android project (Capacitor)
+ios/                  native iOS project (Capacitor)
 electron/             Windows desktop shell (Electron main + preload)
 capacitor.config.json app id, name and native plugin settings
   styles/             design tokens and stylesheets

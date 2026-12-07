@@ -17,5 +17,8 @@
       "style": "DARK",
       "backgroundColor": "#050506"
     }
+  },
+  "ios": {
+    "backgroundColor": "#050506"
   }
 }
