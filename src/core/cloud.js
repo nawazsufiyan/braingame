@@ -9,6 +9,7 @@ import { store, blank } from './store.js';
 import { EXERCISES, ZONE_IDS } from './catalog.js';
 import { bsi, streak, zoneStrength, rankOf } from './progression.js';
 import { dateKey, startOfWeek, dayKeyOf } from './util.js';
+import { loadPlayer, clearPlayer } from './league.js';
 
 const DEBOUNCE = 1200;
 
@@ -256,6 +257,7 @@ export async function attach(user) {
   }
   if (uid !== user.id) return;
   remember(remote);
+  loadPlayer();   // public @username for the weekly league (created on first sign-in)
 
   const local = store.state?.profile ? store.state : null;
   const mine = !!local && local.owner === uid;
@@ -293,6 +295,7 @@ export function detach() {
   known.sessions.clear();
   known.stations.clear();
   known.weeks.clear();
+  clearPlayer();
   setStatus({ state: 'off', at: null, error: null });
 }
 

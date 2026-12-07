@@ -15,6 +15,7 @@ import Program from './screens/Program.jsx';
 import Gym from './screens/Gym.jsx';
 import Progress from './screens/Progress.jsx';
 import Member from './screens/Member.jsx';
+import League from './screens/League.jsx';
 import Onboarding from './screens/Onboarding.jsx';
 import Auth from './screens/Auth.jsx';
 import PrivacyPage from './screens/Privacy.jsx';
@@ -23,7 +24,7 @@ import { Logo } from './lib/icons.jsx';
 import Arena from './arena/Arena.jsx';
 import { blurFx, useLite } from './core/perf.js';
 
-const SCREENS = { today: Today, program: Program, gym: Gym, progress: Progress, member: Member };
+const SCREENS = { today: Today, program: Program, gym: Gym, progress: Progress, league: League, member: Member };
 const REST_AURORA = ['#2B3A67', '#6FC3FF', '#1B1F3B'];
 
 const SPARK = { sparkColor: ['#B7A6FF', '#6FC3FF', '#F4F3F8'], sparkCount: 9, sparkRadius: 26, sparkSize: 11, duration: 520, className: 'spark-root' };

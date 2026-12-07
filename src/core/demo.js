@@ -31,6 +31,7 @@ export function seedDemo(state, days = 24) {
       if (out.pr) log.prs.push({ ex: ex.id, load });
       seconds += (ex.sec || 50) + (step.rest || 0);
     }
-    recordSession(state, plan, log, true, { date, durationSec: seconds });
+    const session = recordSession(state, plan, log, true, { date, durationSec: seconds });
+    session.id = `demo-${session.id}`;   // sample history never counts toward the weekly league
   }
 }

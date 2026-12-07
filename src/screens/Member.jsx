@@ -16,6 +16,11 @@ import { seedDemo } from '../core/demo.js';
 import { Button, Eyebrow, Tag, Toggle, Segmented, Panel, PanelHead, Sheet, Num, stagger, rise, FxTitle } from '../components/ui.jsx';
 import { MemberCard } from '../components/Signature.jsx';
 import { PLANS } from './plans.js';
+import { Avatar } from './League.jsx';
+import {
+  usePlayer, loadPlayer, checkUsername, saveUsername, savePublicProfile, cleanUsername, usernameFormat,
+  usernameLockedUntil, USERNAME_MESSAGES,
+} from '../core/league.js';
 
 const ago = (t) => {
   if (!t) return '';
@@ -103,6 +108,128 @@ function Account() {
   );
 }
 
+const fmtDay = (d) => new Date(d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+
+/** Public identity on the weekly league: a display name anyone can pick and a unique @username. */
+function PublicProfile() {
+  const player = usePlayer();
+  const [name, setName] = useState(player?.display_name ?? '');
+  const [handle, setHandle] = useState(player?.username ?? '');
+  const [check, setCheck] = useState(null);          // { u, s: checking | ok | taken | reserved | invalid | yours | error }
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => { if (!player) loadPlayer(); }, [player]);
+  useEffect(() => {
+    if (!player) return;
+    setName(player.display_name);
+    setHandle(player.username);
+  }, [player?.display_name, player?.username]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const changed = !!player && handle !== player.username;
+  const fmt = changed ? usernameFormat(handle) : null;
+  const locked = player ? usernameLockedUntil(player) : null;
+
+  useEffect(() => {
+    if (!changed || fmt || locked) { setCheck(null); return undefined; }
+    setCheck({ u: handle, s: 'checking' });
+    const t = setTimeout(async () => {
+      let s;
+      try { s = await checkUsername(handle); } catch { s = 'error'; }
+      setCheck((c) => (c?.u === handle ? { u: handle, s } : c));
+    }, 350);
+    return () => clearTimeout(t);
+  }, [handle, changed, fmt, locked]);
+
+  if (!player) {
+    return (
+      <Panel className="public-profile">
+        <PanelHead title="Public profile" aside="Leaderboard" />
+        <p className="fine"><span className="spinner spinner--light" aria-hidden="true" /> Loading your public profile</p>
+      </Panel>
+    );
+  }
+
+  const trimmed = name.replace(/\s+/g, ' ').trim();
+  const nameChanged = trimmed !== player.display_name;
+  const verdict = check?.u === handle ? check.s : null;
+  const handleOk = !changed || (!fmt && !locked && verdict === 'ok');
+  const canSave = (nameChanged || changed) && !busy && trimmed.length >= 1 && handleOk;
+
+  let hint = { tone: '', text: locked ? `Unique. You can change it again on ${fmtDay(locked)}.` : 'Unique. Lowercase letters, numbers and _ (3 to 20).' };
+  if (changed) {
+    if (locked) hint = { tone: 'bad', text: `You changed your username recently. Next change on ${fmtDay(locked)}.` };
+    else if (fmt) hint = { tone: 'bad', text: USERNAME_MESSAGES[fmt] };
+    else if (verdict === 'checking' || !verdict) hint = { tone: '', text: 'Checking…' };
+    else if (verdict === 'ok') hint = { tone: 'good', text: `@${handle} is available` };
+    else if (verdict === 'error') hint = { tone: 'bad', text: 'Could not check right now.' };
+    else hint = { tone: 'bad', text: USERNAME_MESSAGES[verdict] || 'Not available.' };
+  }
+
+  const save = async () => {
+    setBusy(true); setError(null);
+    try {
+      if (nameChanged) {
+        const r = await savePublicProfile({ displayName: trimmed });
+        if (!r?.ok) throw new Error('Display names need 1 to 24 visible characters.');
+      }
+      if (changed) {
+        const r = await saveUsername(handle);
+        if (!r?.ok) {
+          setCheck({ u: handle, s: r?.error });
+          throw new Error(r?.error === 'cooldown' ? `You can change your username again on ${fmtDay(r.next_change_at)}.` : USERNAME_MESSAGES[r?.error] || 'Could not save your username.');
+        }
+      }
+      toast('Public profile saved.');
+    } catch (e) {
+      setError(e.message || friendly(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Panel className="public-profile">
+      <PanelHead title="Public profile" aside="Leaderboard" />
+      <div className="pp-preview">
+        <Avatar name={trimmed || player.display_name} seed={handle || player.username} size="lg" />
+        <div><b>{trimmed || player.display_name}</b><small>@{handle || player.username}</small></div>
+      </div>
+      <div className="pp-fields">
+        <label className="field">
+          <span className="field__label">Display name</span>
+          <input className="input" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} placeholder="How other members see you"
+            onKeyDown={(e) => { if (e.key === 'Enter' && canSave) save(); }} />
+          <small className="field__hint">Anything you like, it does not have to be unique.</small>
+        </label>
+        <label className="field">
+          <span className="field__label">Username</span>
+          <span className={`input-wrap input-wrap--at${hint.tone ? ` is-${hint.tone}` : ''}`}>
+            <span className="input-wrap__at" aria-hidden="true">@</span>
+            <input className="input" value={handle} maxLength={20} onChange={(e) => setHandle(cleanUsername(e.target.value))}
+              autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} aria-invalid={hint.tone === 'bad'} aria-describedby="pp-handle-hint"
+              onKeyDown={(e) => { if (e.key === 'Enter' && canSave) save(); }} />
+            {changed && verdict === 'ok' && !fmt && !locked && <Icon name="check" size={16} className="input-wrap__ok" />}
+          </span>
+          <small id="pp-handle-hint" className={`field__hint${hint.tone ? ` is-${hint.tone}` : ''}`} role="status">{hint.text}</small>
+        </label>
+      </div>
+      {error && <p className="auth__msg is-error" role="alert"><Icon name="x" size={15} />{error}</p>}
+      <div className="pp-actions">
+        {(nameChanged || changed) && <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setName(player.display_name); setHandle(player.username); setError(null); }}>Cancel</Button>}
+        <Button size="sm" icon="check" disabled={!canSave} onClick={save}>{busy ? 'Saving' : 'Save profile'}</Button>
+      </div>
+      <Setting title="Show me on the leaderboard" note="Other members see your display name, @username, weekly points, Brain Strength Index and rank. Never your email or the name on your card.">
+        <Toggle label="Show me on the leaderboard" on={!player.hidden}
+          onChange={async (v) => {
+            try { await savePublicProfile({ hidden: !v }); toast(v ? 'You are on the leaderboard.' : 'Hidden from the leaderboard.'); }
+            catch (e) { toast(friendly(e)); }
+          }} />
+      </Setting>
+    </Panel>
+  );
+}
+
 const Setting = ({ title, note, children }) => (
   <div className="setting"><div className="setting__main"><b>{title}</b><small>{note}</small></div>{children}</div>
 );
@@ -139,7 +266,7 @@ export default function Member({ state }) {
         <Panel>
           <PanelHead title="Training setup" aside="Preferences" />
           <label className="field">
-            <span className="field__label">Name on card</span>
+            <span className="field__label">Name on card · private</span>
             <input className="input" value={name} maxLength={24} onChange={(e) => setName(e.target.value)}
               onBlur={() => { p.name = name.trim() || 'Athlete'; setName(p.name); store.save(); }}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
@@ -158,6 +285,8 @@ export default function Member({ state }) {
           </Setting>
         </Panel>
       </div>
+
+      {signedIn && <PublicProfile />}
 
       <Account />
 

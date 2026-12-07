@@ -14,6 +14,7 @@ export const TABS = [
   ['program', 'Program', 'calendar'],
   ['gym', 'Gym Floor', 'dumbbell'],
   ['progress', 'Progress', 'chart'],
+  ['league', 'League', 'trophy'],
   ['member', 'Member', 'card'],
 ];
 

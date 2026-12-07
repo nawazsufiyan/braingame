@@ -27,7 +27,7 @@ Then open http://localhost:5173. On Windows you can also double-click `start.bat
 Members sign in with email and password (or Google, once it is enabled in Supabase) and their progress syncs across devices. Without Supabase settings the app still runs, local-only.
 
 1. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable key). `.env.local` is gitignored.
-2. Apply `supabase/migrations/*.sql` (SQL editor, or `supabase db push`). It creates four tables with row level security so each member can only read and write their own rows:
+2. Apply `supabase/migrations/*.sql` (SQL editor, or `supabase db push`). It creates these tables with row level security so each member can only read and write their own rows:
 
 | Table | Holds |
 | --- | --- |
@@ -35,6 +35,8 @@ Members sign in with email and password (or Google, once it is enabled in Supaba
 | `station_progress` | Working load, rating and records per station |
 | `sessions` | Every session with its set-by-set log |
 | `weekly_splits` | One row per week: split days trained, sessions, reps, XP |
+| `players` | Public identity for the weekly league: unique `@username`, display name, hidden flag |
+| `weekly_scores` | Server-computed league points per member per week (read-only to clients) |
 
 3. In Supabase → Authentication → URL configuration, set the site URL to your deployed URL and add it (plus `http://localhost:5173/**`) to the redirect allow list.
 4. For Google: enable the Google provider in Supabase with your Google OAuth client. The button works as soon as it is on.
@@ -42,6 +44,16 @@ Members sign in with email and password (or Google, once it is enabled in Supaba
 Sync is local-first: every change is saved on the device immediately, then uploaded a moment later (and when the tab is hidden or the connection returns). "Train without an account" keeps everything on the device; creating an account later uploads that progress.
 
 **Deleting an account:** Member → Account → Delete account calls the `delete_own_account()` database function (`supabase/migrations/20261205000000_delete_own_account.sql`), which removes the caller's rows and their `auth.users` record, then the app clears the device. The privacy policy is in the app and at `/#/privacy`.
+
+## Weekly league
+
+Signed-in members are ranked by the points they earn each week (Monday to Sunday), with each member's all-time Brain Strength Index beside their score. The **League** tab shows the board; Member → Public profile edits it. Everything lives in `supabase/migrations/20261207000000_leaderboard.sql`.
+
+- **Server-scored.** `weekly_scores` is recomputed from the `sessions` table on every upload. Clients can read only their own score row and can never write it.
+- **Points per set:** quality × (60 + 4 × load). Only the first 18 sets of a day count. The same station on the same day pays in full for 4 sets, half for the next 2, then a quarter. Finishing a programmed session adds 100, once a day.
+- **Plausibility checks:** sessions must be uploaded within 8 days of being played and are never future-dated (the server stamps `created_at`). Each set needs 10 s of session time. Load and quality are clamped, and unknown stations and generated sample history (`demo-` ids) are ignored.
+- **Public identity** (`players`): a unique `@username` (lowercase `a-z`, `0-9`, `_`, 3 to 20 characters, starting with a letter, reserved names blocked) and a free-form display name that does not need to be unique. Both are generated on first sign-in (`athlete_4821`, "Athlete #4821"), so Google names and the private card name are never exposed. After the first change a username can change once every 7 days, with a 15-minute window to fix a typo. Members can hide themselves; the `blocked` flag (service role only) removes a player for moderation.
+- **RPCs:** `ensure_player`, `check_username`, `set_username`, `set_public_profile` and `leaderboard(week, limit)`. The board returns public columns only (no user ids or emails) and only to signed-in callers.
 
 ## Android app (Capacitor)
 

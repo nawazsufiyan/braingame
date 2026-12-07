@@ -7,7 +7,7 @@ export function useGym() {
   return store.state;
 }
 
-export const ROUTES = ['today', 'program', 'gym', 'progress', 'member'];
+export const ROUTES = ['today', 'program', 'gym', 'progress', 'league', 'member'];
 
 /** Hash router: #/today, #/program ... */
 export function useRoute() {
