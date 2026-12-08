@@ -97,7 +97,7 @@ export default function Program({ state, onStart }) {
       <motion.div className="method" variants={stagger}>
         {METHOD.map(([ic, title, text], i) => (
           <motion.div key={title} variants={rise}>
-            <SpotlightCard className="panel method__item" spotlightColor="#B7A6FF" intensity={0.1} spotlightSize={260}>
+            <SpotlightCard className="panel method__item" spotlightColor="#D3C39F" intensity={0.1} spotlightSize={260}>
               <span className="method__num">{pad2(i + 1)}</span>
               <span className="method__icon"><Icon name={ic} size={20} /></span>
               <b>{title}</b>

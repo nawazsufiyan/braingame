@@ -27,7 +27,7 @@ function SessionLog({ sessions }) {
           enableArrowNavigation={false}
           animation="pop"
           animateOnce
-          accentColor="#B7A6FF"
+          accentColor="#D3C39F"
           gap={6}
           radius={16}
           renderItem={(s) => (

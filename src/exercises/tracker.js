@@ -49,7 +49,7 @@ export default {
     const R = clamp(Math.min(W, H) * 0.05, 13, 26);
     const v = c.speed * Math.min(W, H) / 420;
     const zc = /^#[0-9a-f]{6}$/i.test(getComputedStyle(wrap).getPropertyValue('--zc').trim())
-      ? getComputedStyle(wrap).getPropertyValue('--zc').trim() : '#6FC3FF';
+      ? getComputedStyle(wrap).getPropertyValue('--zc').trim() : '#7FA8CB';
     let balls = [];
 
     // Orbs are shaded as spheres: a highlight offset toward the top-left, falling off to the base tone.

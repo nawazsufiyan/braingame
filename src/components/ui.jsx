@@ -33,15 +33,15 @@ export function PrimaryButton({ children, onClick, size = 'lg', block = false, k
       className={`cta cta--${size}${block ? ' cta--block' : ''}`}
       onClick={onClick}
       disabled={disabled}
-      backgroundColor="#F4F3F8"
-      textColor="#07070A"
+      backgroundColor="#F4F1EA"
+      textColor="#0A0A0B"
       borderColor="rgba(255,255,255,0.2)"
-      color="#B7A6FF"
-      trailColor="#6FC3FF"
+      color="#D3C39F"
+      trailColor="#A3B4C9"
       radius={999}
       thickness={1}
       duration={3.6}
-      glow={0.9}
+      glow={0.35}
       hover="brighten"
     >
       {children}
@@ -77,7 +77,7 @@ export function Eyebrow({ children, shine = true, className = '' }) {
   if (!shine || lite) return <p className={`eyebrow ${className}`}>{children}</p>;
   return (
     <p className={`eyebrow ${className}`}>
-      <ShinyText color="#7D7D88" shineColor="#F4F3F8" speed={3.2} delay={1.5} shineWidth={30}>{children}</ShinyText>
+      <ShinyText color="#7D7D88" shineColor="#E9E4DA" speed={3.2} delay={1.5} shineWidth={30}>{children}</ShinyText>
     </p>
   );
 }

@@ -27,15 +27,15 @@ export const Backdrop = memo(function Backdrop({ colors, dim = false }) {
       <div className="backdrop__aurora">
         <Aurora
           colorStops={colors}
-          amplitude={0.9}
-          blend={0.55}
-          speed={0.45}
-          height={0.5}
-          glow={0.55}
-          brightness={0.9}
+          amplitude={0.8}
+          blend={0.6}
+          speed={0.4}
+          height={0.45}
+          glow={0.3}
+          brightness={0.62}
           layers={2}
           mouseInteraction={false}
-          opacity={0.85}
+          opacity={0.5}
           paused={!!reduce || lite}
           dpr={1}
         />
@@ -95,7 +95,7 @@ export function Nav({ route }) {
           panelHeight={68}
           gap={10}
           showBadges={false}
-          accentColor="#B7A6FF"
+          accentColor="#D3C39F"
         />
       </nav>
     );

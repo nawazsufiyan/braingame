@@ -56,12 +56,12 @@ export default function Onboarding({ onDone, signedIn = false, defaultName = '' 
     setPhase('issued');
   };
 
-  const orbColors = [ZONES[WORDS[word][1]].color, '#6FC3FF', '#1A1060'];
+  const orbColors = [ZONES[WORDS[word][1]].color, '#8C99AB', '#141419'];
 
   return (
     <div className="onb">
       <div className="onb__orb" aria-hidden="true">
-        <Orb colors={orbColors} backgroundColor="#050506" size={phase === 'welcome' ? 1 : 0.8} glow={1.2} wobble={1} speed={0.8}
+        <Orb colors={orbColors} backgroundColor="#050506" size={phase === 'welcome' ? 1 : 0.8} glow={0.75} wobble={1} speed={0.8}
           hoverIntensity={0.8} followCursor clickPulse intro paused={!!reduce || lite} dpr={1.5} />
       </div>
       <div className="onb__veil" aria-hidden="true" />
@@ -110,7 +110,7 @@ export default function Onboarding({ onDone, signedIn = false, defaultName = '' 
                 completeButtonText="Issue my card"
                 backButtonText="Back"
                 theme="dark"
-                accentColor="#B7A6FF"
+                accentColor="#D3C39F"
                 radius={28}
                 width="100%"
                 className="onb__stepper"

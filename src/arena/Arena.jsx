@@ -46,7 +46,7 @@ export default function Arena({ plan, onClose }) {
   const finished = view.phase === 'summary';
   useKeys({ escape: () => { if (!finished) setConfirm((c) => !c); } });
 
-  const zc = view.zone ? ZONES[view.zone].color : '#B7A6FF';
+  const zc = view.zone ? ZONES[view.zone].color : '#D3C39F';
   return (
     <motion.div className={`arena is-${view.phase}`} style={{ '--zc': zc }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>

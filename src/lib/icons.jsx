@@ -31,10 +31,9 @@ export function Logo({ size = 36 }) {
     <svg className="logo" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
       <defs>
         <linearGradient id={`lg${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#B7A6FF" />
-          <stop offset="0.45" stopColor="#6FC3FF" />
-          <stop offset="0.75" stopColor="#4FD1A1" />
-          <stop offset="1" stopColor="#FF9CBD" />
+          <stop offset="0" stopColor="#F4EFE6" />
+          <stop offset="0.5" stopColor="#DCCCA9" />
+          <stop offset="1" stopColor="#A9B4C4" />
         </linearGradient>
       </defs>
       <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="12" fill="#0B0B0E" stroke={`url(#lg${id})`} strokeOpacity="0.7" />

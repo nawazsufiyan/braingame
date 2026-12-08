@@ -6,7 +6,7 @@ import { addDays, dateKey, startOfWeek, dayKeyOf } from '../core/util.js';
 import { ZONES, ZONE_IDS } from '../core/catalog.js';
 import { EASE } from './ui.jsx';
 
-const HOLO = ['#B7A6FF', '#6FC3FF', '#4FD1A1', '#E9D98C', '#FF9CBD'];
+const HOLO = ['#F4EFE6', '#DCCCA9', '#B8C1CF'];
 const Holo = ({ id, vertical = false }) => (
   <linearGradient id={id} x1="0" y1="0" x2={vertical ? 0 : 1} y2={vertical ? 1 : 0.4}>
     {HOLO.map((c, i) => <stop key={c} offset={i / (HOLO.length - 1)} stopColor={c} />)}
@@ -53,8 +53,8 @@ export function Radar({ values }) {
       <defs>
         <Holo id={`s${id}`} />
         <radialGradient id={`f${id}`} r="0.8">
-          <stop offset="0" stopColor="#B7A6FF" stopOpacity="0.38" />
-          <stop offset="1" stopColor="#6FC3FF" stopOpacity="0.05" />
+          <stop offset="0" stopColor="#D3C39F" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#A3B4C9" stopOpacity="0.03" />
         </radialGradient>
       </defs>
       {[1, 0.75, 0.5, 0.25].map((k) => <polygon key={k} className="radar__ring" points={ring(k)} />)}
@@ -99,8 +99,8 @@ export function Trend({ sessions }) {
       <defs>
         <Holo id={`l${id}`} />
         <linearGradient id={`a${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8FB8FF" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#8FB8FF" stopOpacity="0" />
+          <stop offset="0" stopColor="#D3C39F" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#D3C39F" stopOpacity="0" />
         </linearGradient>
       </defs>
       <motion.path d={`${line} L ${W - pad} ${H - pad} L ${pad} ${H - pad} Z`} fill={`url(#a${id})`}
@@ -110,7 +110,7 @@ export function Trend({ sessions }) {
       <motion.g variants={{ hidden: { opacity: 0, scale: 0.4 }, show: { opacity: 1, scale: 1, transition: { delay: 1.3, type: 'spring' } } }}
         style={{ transformOrigin: `${lx}px ${ly}px` }}>
         <circle cx={lx} cy={ly} r="10" fill="rgba(183,166,255,0.2)" />
-        <circle cx={lx} cy={ly} r="3.8" fill="#F4F3F8" />
+        <circle cx={lx} cy={ly} r="3.8" fill="#F2F0EB" />
         <text className="trend__value" x={lx - 2} y={ly - 14} textAnchor="end">{pts.at(-1)}</text>
       </motion.g>
     </motion.svg>

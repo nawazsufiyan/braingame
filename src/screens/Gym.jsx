@@ -33,7 +33,7 @@ function StationSheet({ ex, state, onClose, onStart }) {
         <IconButton icon="minus" label="Less load" onClick={() => step(-1)} />
         <div className="stepper__mid">
           <small className="eyebrow">Load</small>
-          <Counter value={load} minDigits={2} fontSize={64} fontWeight={500} textColor="#F4F3F8" />
+          <Counter value={load} minDigits={2} fontSize={64} fontWeight={500} textColor="#F2F0EB" />
           <AnimatePresence mode="wait" initial={false}>
             <motion.small key={note} className="stepper__note" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>{note}</motion.small>
           </AnimatePresence>

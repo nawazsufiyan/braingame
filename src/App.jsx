@@ -25,9 +25,9 @@ import Arena from './arena/Arena.jsx';
 import { blurFx, useLite } from './core/perf.js';
 
 const SCREENS = { today: Today, program: Program, gym: Gym, progress: Progress, league: League, member: Member };
-const REST_AURORA = ['#2B3A67', '#6FC3FF', '#1B1F3B'];
+const REST_AURORA = ['#2A2E38', '#5E6B7D', '#1A1B20'];
 
-const SPARK = { sparkColor: ['#B7A6FF', '#6FC3FF', '#F4F3F8'], sparkCount: 9, sparkRadius: 26, sparkSize: 11, duration: 520, className: 'spark-root' };
+const SPARK = { sparkColor: ['#D3C39F', '#F2F0EB'], sparkCount: 9, sparkRadius: 26, sparkSize: 11, duration: 520, className: 'spark-root' };
 
 function Splash({ label }) {
   return (

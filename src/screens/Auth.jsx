@@ -110,12 +110,12 @@ export default function Auth() {
   };
 
   const z = ZONES[ZONE_IDS[zone]];
-  const orbColors = [z.color, '#6FC3FF', '#1A1060'];
+  const orbColors = [z.color, '#8C99AB', '#141419'];
 
   return (
     <div className="onb auth">
       <div className="onb__orb auth__orb" aria-hidden="true">
-        <Orb colors={orbColors} backgroundColor="#050506" size={0.85} glow={1.1} wobble={1} speed={0.7}
+        <Orb colors={orbColors} backgroundColor="#050506" size={0.85} glow={0.7} wobble={1} speed={0.7}
           hoverIntensity={0.6} followCursor clickPulse intro paused={!!reduce || lite} dpr={1.5} />
       </div>
       <div className="onb__veil" aria-hidden="true" />

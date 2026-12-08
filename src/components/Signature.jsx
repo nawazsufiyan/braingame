@@ -16,7 +16,7 @@ import { useLite } from '../core/perf.js';
 
 const OrbLayer = memo(function OrbLayer({ colors, paused }) {
   return (
-    <Orb colors={colors} backgroundColor="#08080B" size={0.92} glow={1.1} wobble={0.8} speed={0.7}
+    <Orb colors={colors} backgroundColor="#08080B" size={0.92} glow={0.7} wobble={0.8} speed={0.7}
       hoverIntensity={0.6} followCursor clickPulse intro paused={paused} dpr={1.5} />
   );
 });
@@ -32,7 +32,7 @@ export function BrainOrb({ state, week, bsiValue, size = 280 }) {
       <div className="brain__orb"><OrbLayer colors={colors} paused={!!reduce || lite} /></div>
       <WeekRing days={week} size={size} />
       <div className="brain__readout">
-        <Counter value={bsiValue} fontSize={Math.round(size * 0.2)} fontWeight={500} textColor="#F4F3F8" minDigits={1} />
+        <Counter value={bsiValue} fontSize={Math.round(size * 0.2)} fontWeight={500} textColor="#F2F0EB" minDigits={1} />
         <small>BSI</small>
       </div>
     </div>

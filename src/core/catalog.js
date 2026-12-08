@@ -15,27 +15,27 @@ import splitHands from '../exercises/split-hands.js';
 
 export const ZONES = {
   memory: {
-    id: 'memory', name: 'Memory', muscle: 'Working memory', color: '#A996FF',
+    id: 'memory', name: 'Memory', muscle: 'Working memory', color: '#9E95D2',
     blurb: 'Hold and rebuild information that is no longer in front of you.',
   },
   focus: {
-    id: 'focus', name: 'Focus', muscle: 'Attention control', color: '#6FC3FF',
+    id: 'focus', name: 'Focus', muscle: 'Attention control', color: '#7FA8CB',
     blurb: 'Stay locked on what matters and shut out what does not.',
   },
   speed: {
-    id: 'speed', name: 'Speed', muscle: 'Reaction & processing', color: '#FF7A59',
+    id: 'speed', name: 'Speed', muscle: 'Reaction & processing', color: '#CD8C72',
     blurb: 'See it, decide, act. Shave milliseconds without losing control.',
   },
   spatial: {
-    id: 'spatial', name: 'Spatial', muscle: 'Visual-spatial reasoning', color: '#4FD1A1',
+    id: 'spatial', name: 'Spatial', muscle: 'Visual-spatial reasoning', color: '#70AD93',
     blurb: 'Rotate, map and navigate shapes and routes in your head.',
   },
   flex: {
-    id: 'flex', name: 'Flex', muscle: 'Logic & mental agility', color: '#D2E36A',
+    id: 'flex', name: 'Flex', muscle: 'Logic & mental agility', color: '#B6BB82',
     blurb: 'Spot the rule, then drop it the moment the rule changes.',
   },
   coord: {
-    id: 'coord', name: 'Coordination', muscle: 'Rhythm & motor timing', color: '#FF85AE',
+    id: 'coord', name: 'Coordination', muscle: 'Rhythm & motor timing', color: '#C48CA2',
     blurb: 'Keep time and run both hands independently.',
   },
 };

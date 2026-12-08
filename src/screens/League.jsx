@@ -25,7 +25,7 @@ export function Avatar({ name, seed, size = 'md' }) {
   const initial = (name || '?').trim().match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() || '#';
   return (
     <span className={`lb-avatar lb-avatar--${size}`} aria-hidden="true"
-      style={{ '--a1': `hsl(${h} 78% 74%)`, '--a2': `hsl(${(h + 48) % 360} 70% 58%)` }}>
+      style={{ '--a1': `hsl(${h} 14% 30%)`, '--a2': `hsl(${(h + 40) % 360} 10% 18%)` }}>
       {initial}
     </span>
   );

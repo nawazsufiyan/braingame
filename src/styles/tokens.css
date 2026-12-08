@@ -1,43 +1,44 @@
 /* ==========================================================================
    Virtual Gym — design tokens + base
-   Direction (from UI UX Pro Max: Liquid Glass + Aurora on OLED dark):
-   near-black canvas, frosted glass surfaces drawn with hairlines, a holographic
-   accent built from the six zone colours, Satoshi for type, Geist Mono for data.
+   Direction: restrained premium dark. Warm graphite canvas, hairline glass
+   surfaces, ivory text, a champagne/pearl accent and muted zone colours.
+   Type: Instrument Serif for display, Geist for UI, Geist Mono for labels.
    ========================================================================== */
 
 :root {
   /* canvas */
-  --bg: #050506;
-  --bg-2: #0A0A0D;
-  --solid: #0E0E12;
-  --solid-2: #15151B;
+  --bg: #08080A;
+  --bg-2: #0D0D10;
+  --solid: #111114;
+  --solid-2: #18181C;
   /* glass */
-  --panel: rgba(255, 255, 255, 0.035);
-  --panel-2: rgba(255, 255, 255, 0.06);
-  --panel-3: rgba(255, 255, 255, 0.1);
-  --hair: rgba(255, 255, 255, 0.08);
-  --hair-2: rgba(255, 255, 255, 0.14);
+  --panel: rgba(255, 255, 255, 0.03);
+  --panel-2: rgba(255, 255, 255, 0.055);
+  --panel-3: rgba(255, 255, 255, 0.09);
+  --hair: rgba(255, 255, 255, 0.07);
+  --hair-2: rgba(255, 255, 255, 0.12);
   /* ink (all >= 4.5:1 on --bg) */
-  --text: #F4F3F8;
-  --muted: #A9A8B4;
-  --dim: #82818E;
+  --text: #F2F0EB;
+  --muted: #A8A59E;
+  --dim: #86837D;
   /* signal */
-  --good: #5EE0A6;
-  --bad: #FF6B6B;
-  --accent: #B7A6FF;
-  --accent-2: #6FC3FF;
-  --holo: linear-gradient(100deg, #C2B4FF 0%, #8FB8FF 24%, #6FC3FF 40%, #4FD1A1 60%, #E9D98C 80%, #FF9CBD 100%);
+  --good: #82C9A3;
+  --bad: #E27A6F;
+  --accent: #D3C39F;          /* champagne: the one accent, used sparingly */
+  --accent-2: #A3B4C9;        /* steel: secondary data */
+  --holo: linear-gradient(100deg, #F4EFE6 0%, #DCCCA9 46%, #B8C1CF 100%);   /* pearl metal, not a rainbow */
   /* zones */
-  --z-memory: #A996FF;
-  --z-focus: #6FC3FF;
-  --z-speed: #FF7A59;
-  --z-spatial: #4FD1A1;
-  --z-flex: #D2E36A;
-  --z-coord: #FF85AE;
+  --z-memory: #9E95D2;
+  --z-focus: #7FA8CB;
+  --z-speed: #CD8C72;
+  --z-spatial: #70AD93;
+  --z-flex: #B6BB82;
+  --z-coord: #C48CA2;
   --zc: var(--accent);
   /* type */
-  --sans: 'Satoshi', 'General Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   /* shape + motion */
   --r: 18px;
   --r-lg: 28px;
@@ -54,7 +55,7 @@
   /* aliases used by station playfields */
   --serif: var(--sans);
   --gold: var(--accent);
-  --gold-hi: #E4DDFF;
+  --gold-hi: #EFE7D6;
   --gold-grad: var(--holo);
   --gold-ink: #07070A;
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.13 0 0 0 -0.04'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
@@ -68,7 +69,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 400 16px/1.6 var(--sans);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.006em;
+  font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overscroll-behavior-y: none;            /* no pull-to-refresh or rubber-band on the page */
@@ -89,17 +91,22 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 input { font: inherit; letter-spacing: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
-::selection { background: var(--accent); color: #07070A; }
+::selection { background: rgba(211, 195, 159, 0.35); color: var(--text); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- type ---------- */
-.display { font-family: var(--sans); font-weight: 700; line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance; }
+/* Type system
+   display  Instrument Serif 400: page titles and hero headlines, the accent word in italic
+   ui/body  Geist: 600 for headings and numbers, 500 for controls, 400 for reading
+   label    Geist Mono 500, small caps-style tracking, for eyebrows, units and metadata */
+.display { font-family: var(--display); font-weight: 400; line-height: 0.96; letter-spacing: -0.018em; text-wrap: balance; font-feature-settings: normal; }
+.display .accent, .display .holo-text, .display em { font-style: italic; padding-right: 0.06em; }
 .holo-text { background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.eyebrow { font: 500 11px/1.4 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
-.lead { font-size: 17px; line-height: 1.6; max-width: 62ch; color: var(--muted); text-wrap: pretty; }
+.eyebrow { font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.lead { font-size: 16.5px; line-height: 1.62; max-width: 60ch; color: var(--muted); text-wrap: pretty; }
 .muted { color: var(--muted); }
 .fine { font-size: 13px; line-height: 1.55; color: var(--dim); }
-.mono-sm { font: 500 11.5px/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+.mono-sm { font: 500 11px/1 var(--mono); letter-spacing: 0.04em; color: var(--muted); }
 .num { font-variant-numeric: tabular-nums; }
 .ico { display: inline-flex; flex: none; }
 .ico svg { display: block; }

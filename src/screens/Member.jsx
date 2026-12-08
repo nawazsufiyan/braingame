@@ -298,7 +298,7 @@ export default function Member({ state }) {
           return (
             <motion.div key={plan.id} variants={rise} className="plan-cell">
               <GlareHover className={`plan-card${current ? ' is-current' : ''}`} background="transparent" borderRadius="24px"
-                glareColor="#E8E2FF" glareOpacity={0.22} glareAngle={-35} glareSize={220} transitionDuration={900}>
+                glareColor="#F4EFE6" glareOpacity={0.12} glareAngle={-35} glareSize={220} transitionDuration={900}>
                 <div className="plan-card__top"><span className="eyebrow">{plan.note}</span>{current && <Tag tone="holo">Current</Tag>}</div>
                 <h3 className="display">{plan.name}</h3>
                 <div className="plan-card__price"><b>{plan.price}</b>{plan.per && <small>{plan.per}</small>}</div>
