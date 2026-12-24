@@ -110,7 +110,7 @@ app.whenReady().then(() => {
   protocol.handle('app', (req) => {
     const { pathname } = new URL(req.url);
     let file = path.normalize(path.join(DIST, decodeURIComponent(pathname)));
-    if (!file.startsWith(DIST) || file === DIST) file = path.join(DIST, 'index.html');
+    if (!file.startsWith(DIST + path.sep)) file = path.join(DIST, 'index.html');
     return net.fetch(pathToFileURL(file).toString()).catch(() => net.fetch(pathToFileURL(path.join(DIST, 'index.html')).toString()));
   });
 

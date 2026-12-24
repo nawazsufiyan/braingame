@@ -20,10 +20,14 @@ function set(next) {
 }
 const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
-// An OAuth provider can bounce back with ?error=...; keep the message for the sign-in screen.
+// An OAuth provider can bounce back with ?error=...; tell the sign-in screen. The text in the URL is
+// never shown: anyone could put their own words in a link to this site.
+function oauthMessage(code) {
+  return code === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in did not finish. Please try again.';
+}
 const params = new URLSearchParams(location.search);
 if (params.has('error') || params.has('error_description')) {
-  auth.notice = { text: params.get('error_description') || params.get('error'), ok: false };
+  auth.notice = { text: oauthMessage(params.get('error')), ok: false };
   history.replaceState(null, '', location.pathname + location.hash);
 }
 
@@ -58,8 +62,8 @@ if (supabase) {
     handled.add(url.href);
     const q = url.searchParams;
     const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
-    const err = q.get('error_description') || q.get('error') || hash.get('error_description');
-    if (err) { set({ notice: { text: err, ok: false } }); return; }
+    const err = q.get('error') || hash.get('error') || ((q.has('error_description') || hash.has('error_description')) && 'unknown');
+    if (err) { set({ notice: { text: oauthMessage(err), ok: false } }); return; }
     const code = q.get('code');
     if (!code) return;
     set({ phase: 'loading' });
@@ -81,7 +85,7 @@ const FRIENDLY = [
   [/invalid login credentials/i, 'That email and password do not match.'],
   [/user already registered|already been registered/i, 'There is already an account for this email. Sign in instead.'],
   [/email not confirmed/i, 'Confirm your email first. The link is in your inbox.'],
-  [/password should be at least/i, 'Use at least 6 characters for your password.'],
+  [/password should be at least/i, 'Use at least 8 characters for your password.'],
   [/unable to validate email|invalid format|email address .* is invalid/i, 'That email address does not look right.'],
   [/rate limit|too many/i, 'Too many attempts. Wait a minute and try again.'],
   [/failed to fetch|network/i, 'Could not reach the gym. Check your connection.'],

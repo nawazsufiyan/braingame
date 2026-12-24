@@ -83,7 +83,7 @@ export default function Auth() {
     e.preventDefault();
     if (busy) return;
     setError(null); setInfo(null);
-    if (mode === 'up' && password.length < 6) { fail(new Error('Password should be at least 6 characters')); return; }
+    if (mode === 'up' && password.length < 8) { fail(new Error('Password should be at least 8 characters')); return; }
     setBusy('email');
     try {
       if (mode === 'in') await signIn(email, password);
@@ -174,8 +174,8 @@ export default function Auth() {
                   <Icon name={show ? 'eyeoff' : 'eye'} size={17} />
                 </button>
               )}>
-              <input className="input" type={show ? 'text' : 'password'} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'up' ? 'At least 6 characters' : 'Your password'} autoComplete={mode === 'up' ? 'new-password' : 'current-password'} />
+              <input className="input" type={show ? 'text' : 'password'} required minLength={mode === 'up' ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === 'up' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'up' ? 'new-password' : 'current-password'} />
             </Field>
 
             <AnimatePresence>
